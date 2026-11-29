@@ -111,15 +111,15 @@
 }
 
 :root {
-  --bg: #eef2f6;
+  --bg: #f4f1fa;
   --panel: #ffffff;
-  --panel-2: #f4f7fa;
-  --line: #d9e1ea;
-  --control: #7f8fa1;
-  --ink: #142130;
-  --muted: #4d5d70;
-  --faint: #5a6a7d;
-  --brand: #0a7268;
+  --panel-2: #f8f6fc;
+  --line: #e1dbee;
+  --control: #8a7fa8;
+  --ink: #1b1430;
+  --muted: #544a70;
+  --faint: #61577d;
+  --brand: #6d28d9;
   --gold: #8a6110;
   --win: #1c63c7;
   --win-bg: #e6f0fc;
@@ -141,20 +141,20 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a1018;
-  --panel: #111a24;
-  --panel-2: #18232f;
-  --line: #233142;
-  --control: #617286;
-  --ink: #e6edf3;
-  --muted: #93a3b5;
-  --faint: #7d8ea1;
-  --brand: #1fc8b6;
+  --bg: #0e0a19;
+  --panel: #161026;
+  --panel-2: #1f1833;
+  --line: #2e2648;
+  --control: #6f6592;
+  --ink: #ede9f7;
+  --muted: #a69dc2;
+  --faint: #8f86ad;
+  --brand: #a78bfa;
   --gold: #e2b65c;
   --win: #4a9bf5;
-  --win-bg: #102438;
+  --win-bg: #13203d;
   --loss: #f0596a;
-  --loss-bg: #2a1820;
+  --loss-bg: #2b1526;
   --perf-1: #6a5534;
   --perf-2: #9b7a3a;
   --perf-3: #d9b44a;
