@@ -179,6 +179,7 @@ export type BuildOption<T> = {
   games: number;
   wins: number;
   winrate: number;
+  pickRate: number;
 };
 
 export type RunePage = {
@@ -193,6 +194,7 @@ export type SkillOrder = {
   sequence: string | null;
   games: number;
   winrate: number;
+  pickRate: number;
 };
 
 export type ChampionBuild = {

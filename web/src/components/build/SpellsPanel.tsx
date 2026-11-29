@@ -26,7 +26,7 @@ export function SpellsPanel({ options }: SpellsPanelProps) {
                 {option.value.map((spell) => spell.name).join(" + ")}
               </span>
             </div>
-            <OptionStats games={option.games} winrate={option.winrate} />
+            <OptionStats games={option.games} winrate={option.winrate} pickRate={option.pickRate} />
           </li>
         ))}
       </ul>

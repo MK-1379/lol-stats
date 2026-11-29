@@ -5,6 +5,7 @@ import {
   countPositions,
   type SampleRow,
 } from "../builds/buildStats.js";
+import { calculateWinrate } from "./statsService.js";
 import { getStaticData, type StaticEntry } from "../ddragon/staticData.js";
 import { HttpError } from "../middlewares/errorHandler.js";
 import * as buildRepository from "../repositories/buildRepository.js";
@@ -32,9 +33,6 @@ function lookup(entries: Map<number, StaticEntry>, id: number): StaticEntry {
   return entries.get(id) ?? { id, name: `#${id}`, icon: "" };
 }
 
-function mapValue<T, U>(options: BuildOption<T>[], convert: (value: T) => U) {
-  return options.map(({ value, ...stats }) => ({ ...stats, value: convert(value) }));
-}
 
 export async function getChampionBuild(championKey: string, position?: Position) {
   const champion = await buildRepository.findChampionByKey(championKey);
@@ -55,6 +53,14 @@ export async function getChampionBuild(championKey: string, position?: Position)
 
   const classify = (id: number) => staticData.items.get(id)?.kind ?? "other";
   const build = computeBuild(selectedSamples, classify);
+  const pickRate = (games: number) => calculateWinrate(games, build.games);
+
+  const mapValue = <T, U>(options: BuildOption<T>[], convert: (value: T) => U) =>
+    options.map(({ value, ...stats }) => ({
+      ...stats,
+      pickRate: pickRate(stats.games),
+      value: convert(value),
+    }));
 
   const item = (id: number) => {
     const { name, icon } = lookup(staticData.items, id);
@@ -87,6 +93,6 @@ export async function getChampionBuild(championKey: string, position?: Position)
     boots: mapValue(build.boots, item),
     coreItems: mapValue(build.coreItems, (ids) => ids.map(item)),
     lateItems: mapValue(build.lateItems, item),
-    skills: build.skills,
+    skills: build.skills && { ...build.skills, pickRate: pickRate(build.skills.games) },
   };
 }

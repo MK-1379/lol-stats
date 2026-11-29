@@ -12,7 +12,7 @@ export function SkillsPanel({ skills }: SkillsPanelProps) {
   if (!skills) return null;
 
   return (
-    <Panel title="Habilidades" aside={<OptionStats games={skills.games} winrate={skills.winrate} />}>
+    <Panel title="Habilidades" aside={<OptionStats games={skills.games} winrate={skills.winrate} pickRate={skills.pickRate} />}>
       <div className="p-panel">
         <p className="caption mb-2">Orden para subir al máximo</p>
         <p className="flex items-center gap-2" aria-label={`Prioridad: ${[...skills.priority].join(", ")}`}>

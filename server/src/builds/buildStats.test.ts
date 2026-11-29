@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { ItemKind } from "../ddragon/staticData.js";
 import {
   computeBuild,
+  coreBuilds,
   countPositions,
+  runePages,
   type SampleRow,
   skillPriority,
   topOptions,
@@ -122,5 +124,96 @@ describe("computeBuild", () => {
     const build = computeBuild([], classify);
 
     expect(build).toMatchObject({ games: 0, winrate: 0, runes: [], skills: null });
+  });
+});
+
+describe("runePages", () => {
+  const AERY = 8214;
+  const COMET = 8229;
+
+  it("agrupa por piedra angular aunque cambien las demás runas", () => {
+    const pages = runePages(
+      [
+        sample(),
+        sample({ perks: [AERY, 8224, 8210, 8237, 8345, 8352] }),
+        sample({ shards: [5005, 5008, 5011], win: false }),
+        sample({ perks: [COMET, 8226, 8210, 8237, 8345, 8352] }),
+      ],
+      2,
+    );
+
+    expect(pages.map((page) => page.value.perks[0])).toEqual([AERY, COMET]);
+    expect(pages[0]).toMatchObject({ games: 3, wins: 2 });
+  });
+
+  it("elige la runa más usada en cada hueco de la página", () => {
+    const [page] = runePages(
+      [
+        sample({ perks: [AERY, 8224, 8210, 8237, 8345, 8352] }),
+        sample({ perks: [AERY, 8226, 8233, 8237, 8345, 8352] }),
+        sample({ perks: [AERY, 8226, 8210, 8236, 8345, 8352] }),
+      ],
+      1,
+    );
+
+    expect(page.value.perks).toEqual([AERY, 8226, 8210, 8237, 8345, 8352]);
+  });
+
+  it("junta las runas secundarias aunque estén en otro orden", () => {
+    const [page] = runePages(
+      [
+        sample({ perks: [AERY, 8226, 8210, 8237, 8352, 8345] }),
+        sample(),
+        sample({ perks: [AERY, 8226, 8210, 8237, 8304, 8345] }),
+      ],
+      1,
+    );
+
+    expect(page.value.perks.slice(4).sort()).toEqual([8345, 8352]);
+  });
+
+  it("elige cada fragmento por separado", () => {
+    const [page] = runePages(
+      [
+        sample({ shards: [5005, 5008, 5001] }),
+        sample({ shards: [5008, 5008, 5011] }),
+        sample({ shards: [5008, 5010, 5001] }),
+      ],
+      1,
+    );
+
+    expect(page.value.shards).toEqual([5008, 5008, 5001]);
+  });
+});
+
+describe("coreBuilds", () => {
+  it("junta los mismos 3 objetos aunque se compren en otro orden", () => {
+    const builds = coreBuilds(
+      [
+        sample({ itemOrder: [6617, 3504, 6616] }),
+        sample({ itemOrder: [6617, 3504, 6616], win: false }),
+        sample({ itemOrder: [3504, 6617, 6616] }),
+        sample({ itemOrder: [6617, 3504, 3107] }),
+      ],
+      classify,
+      3,
+    );
+
+    expect(builds[0]).toMatchObject({ value: [6617, 3504, 6616], games: 3, wins: 2 });
+    expect(builds[1]).toMatchObject({ value: [6617, 3504, 3107], games: 1 });
+  });
+
+  it("muestra el orden más habitual del grupo aunque no sea el primero que aparece", () => {
+    const [build] = coreBuilds(
+      [
+        sample({ itemOrder: [3504, 6617, 6616] }),
+        sample({ itemOrder: [6617, 3504, 6616] }),
+        sample({ itemOrder: [6617, 3504, 6616] }),
+      ],
+      classify,
+      1,
+    );
+
+    expect(build.value).toEqual([6617, 3504, 6616]);
   });
 });

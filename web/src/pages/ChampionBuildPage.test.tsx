@@ -39,28 +39,31 @@ const build: ChampionBuild = {
       games: 4,
       wins: 1,
       winrate: 25,
+      pickRate: 57.1,
     },
   ],
-  spells: [{ value: [entry(4, "Destello"), entry(7, "Curar")], games: 6, wins: 2, winrate: 33.3 }],
+  spells: [{ value: [entry(4, "Destello"), entry(7, "Curar")], games: 6, wins: 2, winrate: 33.3, pickRate: 85.7 }],
   startItems: [
     {
       value: [entry(2003, "Poción de vida"), entry(2003, "Poción de vida"), entry(3865, "Atlas mundial")],
       games: 6,
       wins: 1,
       winrate: 16.7,
+      pickRate: 85.7,
     },
   ],
-  boots: [{ value: entry(3158, "Botas jonias de la lucidez"), games: 3, wins: 1, winrate: 33.3 }],
+  boots: [{ value: entry(3158, "Botas jonias de la lucidez"), games: 3, wins: 1, winrate: 33.3, pickRate: 42.9 }],
   coreItems: [
     {
       value: [entry(6620, "Ecos de Helia"), entry(3504, "Incensario ardiente"), entry(6617, "Renovación de piedra lunar")],
       games: 1,
       wins: 1,
       winrate: 100,
+      pickRate: 14.3,
     },
   ],
   lateItems: [],
-  skills: { priority: "WEQ", sequence: "WEQWWRWEWEWREEQ", games: 5, winrate: 20 },
+  skills: { priority: "WEQ", sequence: "WEQWWRWEWEWREEQ", games: 5, winrate: 20, pickRate: 71.4 },
 };
 
 function renderPage(path: string, body: unknown, status = 200) {
@@ -113,6 +116,14 @@ describe("ChampionBuildPage", () => {
 
     expect(within(items).getAllByRole("img", { name: "Poción de vida" })).toHaveLength(1);
     expect(within(items).getByText("2")).toBeInTheDocument();
+  });
+
+  it("muestra qué porcentaje de partidas elige cada opción", async () => {
+    renderPage("/campeon/Nami", build);
+
+    const spells = await screen.findByRole("region", { name: "Hechizos" });
+
+    expect(within(spells).getByText(/6 partidas/)).toHaveTextContent("6 partidas · 85.7% de uso");
   });
 
   it("cambia de posición guardándola en la URL", async () => {

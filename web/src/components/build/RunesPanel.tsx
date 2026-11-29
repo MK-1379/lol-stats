@@ -14,7 +14,7 @@ export function RunesPanel({ options }: RunesPanelProps) {
   const page = best.value;
 
   return (
-    <Panel title="Runas" aside={<OptionStats games={best.games} winrate={best.winrate} />}>
+    <Panel title="Runas" aside={<OptionStats games={best.games} winrate={best.winrate} pickRate={best.pickRate} />}>
       <div className="grid gap-5 p-panel sm:grid-cols-2">
         <RuneTree tree={page.primary} runes={page.perks.slice(0, 4)} highlightFirst />
         <div className="grid content-start gap-5">
@@ -39,7 +39,7 @@ export function RunesPanel({ options }: RunesPanelProps) {
             <GameIcon entry={alternative.value.perks[0]} size="md" round />
             <GameIcon entry={alternative.value.secondary} size="sm" round />
           </div>
-          <OptionStats games={alternative.games} winrate={alternative.winrate} />
+          <OptionStats games={alternative.games} winrate={alternative.winrate} pickRate={alternative.pickRate} />
         </div>
       )}
     </Panel>
