@@ -43,6 +43,7 @@ export function topOptions<Row extends { win: boolean }, T>(
   rows: Row[],
   pick: (row: Row) => T | null,
   limit: number,
+  keyOf: (value: T) => string = (value) => JSON.stringify(value),
 ): BuildOption<T>[] {
   const groups = new Map<string, BuildOption<T>>();
 
@@ -50,7 +51,7 @@ export function topOptions<Row extends { win: boolean }, T>(
     const value = pick(row);
     if (value === null) continue;
 
-    const key = JSON.stringify(value);
+    const key = keyOf(value);
     const group = groups.get(key) ?? { value, games: 0, wins: 0, winrate: 0 };
     group.games++;
     if (row.win) group.wins++;
@@ -61,6 +62,75 @@ export function topOptions<Row extends { win: boolean }, T>(
     .map((group) => ({ ...group, winrate: calculateWinrate(group.wins, group.games) }))
     .sort((a, b) => b.games - a.games || b.winrate - a.winrate)
     .slice(0, limit);
+}
+
+function mostCommon<Row extends { win: boolean }, T>(
+  rows: Row[],
+  pick: (row: Row) => T | null,
+  keyOf?: (value: T) => string,
+): T | null {
+  return topOptions(rows, pick, 1, keyOf)[0]?.value ?? null;
+}
+
+const sortedKey = (ids: number[]) => JSON.stringify([...ids].sort(byId));
+
+export function runePages(samples: SampleRow[], limit: number): BuildOption<RunePage>[] {
+  const keystones = topOptions(
+    samples,
+    (sample) => (sample.perks.length > 0 ? [sample.primaryStyle, sample.perks[0]] : null),
+    limit,
+  );
+
+  return keystones.map(({ value: [primaryStyle, keystone], ...stats }) => {
+    const rows = samples.filter(
+      (sample) => sample.primaryStyle === primaryStyle && sample.perks[0] === keystone,
+    );
+    const subStyle = mostCommon(rows, (sample) => sample.subStyle) ?? 0;
+    const secondaryRows = rows.filter((sample) => sample.subStyle === subStyle);
+
+    const primaryRunes = [1, 2, 3].flatMap((slot) => {
+      const rune = mostCommon(rows, (sample) => sample.perks[slot] ?? null);
+      return rune === null ? [] : [rune];
+    });
+    const secondaryRunes =
+      mostCommon(
+        secondaryRows,
+        (sample) => (sample.perks.length >= 6 ? sample.perks.slice(4, 6) : null),
+        sortedKey,
+      ) ?? [];
+    const shards = [0, 1, 2].flatMap((slot) => {
+      const shard = mostCommon(rows, (sample) => sample.shards[slot] ?? null);
+      return shard === null ? [] : [shard];
+    });
+
+    return {
+      ...stats,
+      value: {
+        primaryStyle,
+        subStyle,
+        perks: [keystone, ...primaryRunes, ...secondaryRunes],
+        shards,
+      },
+    };
+  });
+}
+
+export function coreBuilds(
+  samples: SampleRow[],
+  classify: ClassifyItem,
+  limit: number,
+): BuildOption<number[]>[] {
+  const rows = samples.flatMap((sample) => {
+    const items = completedItems(sample, classify);
+    return items.length >= CORE_SIZE
+      ? [{ win: sample.win, items: items.slice(0, CORE_SIZE) }]
+      : [];
+  });
+
+  return topOptions(rows, (row) => row.items, limit, sortedKey).map((option) => {
+    const sameItems = rows.filter((row) => sortedKey(row.items) === sortedKey(option.value));
+    return { ...option, value: mostCommon(sameItems, (row) => row.items) ?? option.value };
+  });
 }
 
 export function countPositions(samples: SampleRow[]) {
@@ -145,16 +215,7 @@ export function computeBuild(samples: SampleRow[], classify: ClassifyItem) {
     games: samples.length,
     wins,
     winrate: calculateWinrate(wins, samples.length),
-    runes: topOptions<SampleRow, RunePage>(
-      samples,
-      ({ primaryStyle, subStyle, perks, shards }) => ({
-        primaryStyle,
-        subStyle,
-        perks,
-        shards,
-      }),
-      2,
-    ),
+    runes: runePages(samples, 2),
     spells: topOptions(samples, (sample) => [sample.spell1, sample.spell2].sort(byId), 2),
     startItems: topOptions(
       samples,
@@ -167,14 +228,7 @@ export function computeBuild(samples: SampleRow[], classify: ClassifyItem) {
       (sample) => sample.itemOrder.find((id) => classify(id) === "boots") ?? null,
       2,
     ),
-    coreItems: topOptions(
-      samples,
-      (sample) => {
-        const items = completedItems(sample, classify);
-        return items.length >= CORE_SIZE ? items.slice(0, CORE_SIZE) : null;
-      },
-      3,
-    ),
+    coreItems: coreBuilds(samples, classify, 3),
     lateItems: itemsAfterCore(samples, classify, 5),
     skills: skills(samples),
   };

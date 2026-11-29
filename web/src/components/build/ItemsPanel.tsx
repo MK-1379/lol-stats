@@ -22,7 +22,7 @@ export function ItemsPanel({ build }: ItemsPanelProps) {
             {build.lateItems.map((option) => (
               <li key={option.value.id} className="flex items-center gap-2">
                 <GameIcon entry={option.value} />
-                <OptionStats games={option.games} winrate={option.winrate} />
+                <OptionStats games={option.games} winrate={option.winrate} pickRate={option.pickRate} />
               </li>
             ))}
           </ul>
@@ -49,7 +49,7 @@ function ItemSection<T>({ title, options, render }: ItemSectionProps<T>) {
           {options.map((option, index) => (
             <li key={index} className="flex items-center justify-between gap-3">
               {render(option.value)}
-              <OptionStats games={option.games} winrate={option.winrate} />
+              <OptionStats games={option.games} winrate={option.winrate} pickRate={option.pickRate} />
             </li>
           ))}
         </ul>

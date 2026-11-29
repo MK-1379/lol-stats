@@ -377,7 +377,7 @@ describe("API REST", () => {
       games: 1,
       sources: { own: 1, highElo: 0 },
       patches: ["16.20"],
-      boots: [{ games: 1, value: { name: "Botas jonias" } }],
+      boots: [{ games: 1, pickRate: 100, value: { name: "Botas jonias" } }],
     });
     expect(response.body.spells[0].value[0].name).toBe("Destello");
     expect(response.body.spells[0].value[1].name).toBe("#14");
