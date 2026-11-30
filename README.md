@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MK-1379/lol-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/MK-1379/lol-stats/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-149eca)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![TypeScript](https://img.shields.io/badge/TypeScript-6%20%7C%207-3178c6)
 ![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-00758f)
 
