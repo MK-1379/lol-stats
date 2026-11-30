@@ -115,6 +115,7 @@ describe("MatchList", () => {
               champion: "Jinx",
               position: "BOTTOM",
               champLevel: 15,
+              rank: { status: "ranked", tier: "DIAMOND", division: "IV", leaguePoints: 12 },
               win: true,
               kills: 9,
               deaths: 2,

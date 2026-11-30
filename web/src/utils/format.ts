@@ -17,6 +17,12 @@ export function formatTier(tier: string) {
   return TIER_NAMES[tier] ?? tier;
 }
 
+const APEX_TIERS = ["MASTER", "GRANDMASTER", "CHALLENGER"];
+
+export function formatRank(tier: string, division: string) {
+  return APEX_TIERS.includes(tier) ? formatTier(tier) : `${formatTier(tier)} ${division}`;
+}
+
 const POSITION_NAMES: Record<string, string> = {
   TOP: "Top",
   JUNGLE: "Jungla",

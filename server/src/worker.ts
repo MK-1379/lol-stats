@@ -5,6 +5,7 @@ import { syncPlayer } from "./sync/syncPlayer.js";
 import { syncScoreboards } from "./sync/scoreboard.js";
 import { syncOwnBuilds } from "./sync/syncBuilds.js";
 import { syncHighEloBuilds } from "./sync/syncHighElo.js";
+import { syncScoreboardRanks } from "./sync/syncRanks.js";
 
 async function runChampionSync() {
   try {
@@ -28,6 +29,10 @@ async function runPlayerSync() {
     const builds = await syncOwnBuilds();
     if (builds.filled > 0) {
       console.log(`[worker] Builds guardadas: ${builds.filled}`);
+    }
+    const ranks = await syncScoreboardRanks(env.RANK_REFRESH_PER_RUN);
+    if (ranks.refreshed > 0) {
+      console.log(`[worker] Rangos de jugadores actualizados: ${ranks.refreshed}`);
     }
   } catch (error) {
     console.error("[worker] Error sincronizando el jugador:", error);

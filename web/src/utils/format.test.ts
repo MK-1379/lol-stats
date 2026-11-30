@@ -6,6 +6,7 @@ import {
   formatDuration,
   formatPoints,
   formatPosition,
+  formatRank,
   masteryColor,
   nextDivision,
   opggUrl,
@@ -93,5 +94,15 @@ describe("masteryColor", () => {
     expect(masteryColor(5)).not.toBe(masteryColor(4));
     expect(masteryColor(10)).not.toBe(masteryColor(9));
     expect(masteryColor(97)).toBe(masteryColor(10));
+  });
+});
+
+describe("formatRank", () => {
+  it("junta el tier en español con la división", () => {
+    expect(formatRank("EMERALD", "II")).toBe("Esmeralda II");
+  });
+
+  it("no muestra división en Maestro o superior", () => {
+    expect(formatRank("GRANDMASTER", "I")).toBe("Gran Maestro");
   });
 });

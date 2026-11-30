@@ -20,6 +20,7 @@ vi.mock("../repositories/playerRepository.js", () => ({
   findRankHistory: vi.fn(),
   findRankLevels: vi.fn(),
   findTopMasteries: vi.fn(),
+  findCachedRanks: vi.fn(),
 }));
 
 vi.mock("../repositories/buildRepository.js", () => ({
@@ -269,6 +270,7 @@ describe("API REST", () => {
       goldEarned: 9000,
       damageToChampions: 12000,
       champion: { id: 89, key: "Leona", name: "Leona" },
+      match: { queueId: 420 },
     });
     vi.mocked(matchRepository.findScoreboard).mockResolvedValue([
       entry("rival", 100, "TOP", true),
@@ -276,6 +278,28 @@ describe("API REST", () => {
       entry("yo", 200, "UTILITY", false),
     ] as never);
     vi.mocked(playerRepository.findPlayer).mockResolvedValue({ puuid: "yo" } as never);
+    vi.mocked(playerRepository.findCachedRanks).mockResolvedValue([
+      {
+        puuid: "yo",
+        soloTier: "EMERALD",
+        soloRank: "I",
+        soloLp: 53,
+        flexTier: null,
+        flexRank: null,
+        flexLp: null,
+        checkedAt: new Date(),
+      },
+      {
+        puuid: "aliado",
+        soloTier: null,
+        soloRank: null,
+        soloLp: null,
+        flexTier: null,
+        flexRank: null,
+        flexLp: null,
+        checkedAt: new Date(),
+      },
+    ]);
 
     const response = await request(app).get("/api/matches/EUW1_123/scoreboard");
 
@@ -283,7 +307,13 @@ describe("API REST", () => {
     const [myTeam, enemyTeam] = response.body.teams;
     expect(myTeam).toMatchObject({ teamId: 200, isMyTeam: true, win: false, kills: 4 });
     expect(myTeam.players.map((p: { gameName: string }) => p.gameName)).toEqual(["aliado", "yo"]);
-    expect(myTeam.players[1]).toMatchObject({ isMe: true, kda: 4 });
+    expect(myTeam.players[1]).toMatchObject({
+      isMe: true,
+      kda: 4,
+      rank: { status: "ranked", tier: "EMERALD", division: "I", leaguePoints: 53 },
+    });
+    expect(myTeam.players[0].rank).toEqual({ status: "unranked" });
+    expect(enemyTeam.players[0].rank).toBeNull();
     expect(enemyTeam).toMatchObject({ teamId: 100, isMyTeam: false, win: true });
     expect(response.body.teams[0].players[0]).not.toHaveProperty("puuid");
   });

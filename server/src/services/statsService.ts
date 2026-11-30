@@ -155,6 +155,34 @@ function positionIndex(position: string) {
   return index === -1 ? POSITION_ORDER.length : index;
 }
 
+type RankCacheRow = {
+  puuid: string;
+  soloTier: string | null;
+  soloRank: string | null;
+  soloLp: number | null;
+  flexTier: string | null;
+  flexRank: string | null;
+  flexLp: number | null;
+};
+
+export type ScoreboardRank =
+  | { status: "ranked"; tier: string; division: string; leaguePoints: number }
+  | { status: "unranked" };
+
+export function pickRank(cache: RankCacheRow | undefined, queueId: number): ScoreboardRank | null {
+  if (!cache) return null;
+
+  const isFlex = queueId === RANKED_QUEUES.flex.queueId;
+  const tier = isFlex ? cache.flexTier : cache.soloTier;
+  const division = isFlex ? cache.flexRank : cache.soloRank;
+  const leaguePoints = isFlex ? cache.flexLp : cache.soloLp;
+
+  if (!tier || !division || leaguePoints === null) {
+    return { status: "unranked" };
+  }
+  return { status: "ranked", tier, division, leaguePoints };
+}
+
 export async function getScoreboard(matchId: string) {
   const [entries, player] = await Promise.all([
     matchRepository.findScoreboard(matchId),
@@ -164,6 +192,12 @@ export async function getScoreboard(matchId: string) {
   if (entries.length === 0) {
     throw new HttpError(404, "Esta partida todavía no tiene marcador");
   }
+
+  const cachedRanks = await playerRepository.findCachedRanks(
+    entries.map((entry) => entry.puuid),
+  );
+  const rankByPuuid = new Map(cachedRanks.map((cache) => [cache.puuid, cache]));
+  const queueId = entries[0].match.queueId;
 
   const myTeamId = entries.find((entry) => entry.puuid === player?.puuid)?.teamId;
   const teamIds = [...new Set(entries.map((entry) => entry.teamId))].sort(
@@ -190,6 +224,7 @@ export async function getScoreboard(matchId: string) {
           champion: entry.champion.name,
           position: entry.teamPosition,
           champLevel: entry.champLevel,
+          rank: pickRank(rankByPuuid.get(entry.puuid), queueId),
           win: entry.win,
           kills: entry.kills,
           deaths: entry.deaths,
