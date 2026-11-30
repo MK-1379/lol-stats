@@ -15,6 +15,7 @@ const envSchema = z.object({
   AI_BASE_URL: z.string().url().default("https://api.groq.com/openai/v1"),
   AI_MODEL: z.string().default("openai/gpt-oss-120b"),
   HIGH_ELO_MATCHES_PER_RUN: z.coerce.number().int().min(0).max(40).default(20),
+  RANK_REFRESH_PER_RUN: z.coerce.number().int().min(0).max(80).default(40),
 });
 
 export const env = envSchema.parse(process.env);

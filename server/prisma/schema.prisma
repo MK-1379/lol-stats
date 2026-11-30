@@ -154,3 +154,14 @@ model BuildSample {
   @@unique([matchId, puuid])
   @@index([championId, teamPosition])
 }
+
+model PlayerRankCache {
+  puuid     String   @id @db.VarChar(78)
+  soloTier  String?
+  soloRank  String?
+  soloLp    Int?
+  flexTier  String?
+  flexRank  String?
+  flexLp    Int?
+  checkedAt DateTime
+}

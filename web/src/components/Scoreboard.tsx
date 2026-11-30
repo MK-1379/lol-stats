@@ -5,6 +5,7 @@ import { csPerMinute, formatPosition, kdaTone, opggUrl } from "../utils/format";
 import { performanceScore, scoreTone } from "../utils/score";
 import { ChampionBuildLink } from "./ChampionBuildLink";
 import { ChampionIcon } from "./ChampionIcon";
+import { PlayerRank } from "./PlayerRank";
 import { StateMessage } from "./ui/StateMessage";
 
 type ScoreboardProps = {
@@ -170,6 +171,7 @@ function PlayerRow({ order, player, score, isMvp, maxDamage, durationSeconds }: 
             <span className="block truncate text-faint">
               {player.champion} · {formatPosition(player.position)}
             </span>
+            <PlayerRank rank={player.rank} />
           </span>
         </span>
       </th>

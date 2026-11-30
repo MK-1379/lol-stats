@@ -54,7 +54,7 @@ export function findChampionsByIds(ids: number[]) {
 export function findScoreboard(matchId: string) {
   return prisma.scoreboardEntry.findMany({
     where: { matchId },
-    include: { champion: true },
+    include: { champion: true, match: { select: { queueId: true } } },
   });
 }
 

@@ -32,3 +32,7 @@ export function findTopMasteries() {
     include: { champion: { select: { name: true } } },
   });
 }
+
+export function findCachedRanks(puuids: string[]) {
+  return prisma.playerRankCache.findMany({ where: { puuid: { in: puuids } } });
+}

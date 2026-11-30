@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { calculateKda, calculateWinrate, findPeak, toTotalLp } from "./statsService.js";
+import {
+  calculateKda,
+  calculateWinrate,
+  findPeak,
+  pickRank,
+  toTotalLp,
+} from "./statsService.js";
 
 describe("calculateKda", () => {
   it("suma kills y assists y divide entre las muertes", () => {
@@ -69,5 +75,34 @@ describe("findPeak", () => {
     ]);
 
     expect(peak?.reachedAt).toEqual(day(4));
+  });
+});
+
+describe("pickRank", () => {
+  const cache = {
+    puuid: "a",
+    soloTier: "EMERALD",
+    soloRank: "II",
+    soloLp: 54,
+    flexTier: null,
+    flexRank: null,
+    flexLp: null,
+  };
+
+  it("devuelve null si todavía no se consultó el rango", () => {
+    expect(pickRank(undefined, 420)).toBeNull();
+  });
+
+  it("usa el rango de SoloQ en una partida de SoloQ", () => {
+    expect(pickRank(cache, 420)).toEqual({
+      status: "ranked",
+      tier: "EMERALD",
+      division: "II",
+      leaguePoints: 54,
+    });
+  });
+
+  it("usa el rango de Flex en una partida de Flex", () => {
+    expect(pickRank(cache, 440)).toEqual({ status: "unranked" });
   });
 });

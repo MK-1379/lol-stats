@@ -87,6 +87,10 @@ export type TrendPoint = {
   visionScore: number;
 };
 
+export type ScoreboardRank =
+  | { status: "ranked"; tier: string; division: string; leaguePoints: number }
+  | { status: "unranked" };
+
 export type ScoreboardPlayer = {
   gameName: string;
   tagLine: string;
@@ -94,6 +98,7 @@ export type ScoreboardPlayer = {
   champion: string;
   position: string;
   champLevel: number;
+  rank: ScoreboardRank | null;
   win: boolean;
   kills: number;
   deaths: number;
