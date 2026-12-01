@@ -15,6 +15,7 @@ export function makeMatch(overrides: Partial<MatchItem> = {}): MatchItem {
     kda: 4.67,
     cs: 40,
     visionScore: 60,
+    loadout: null,
     ...overrides,
   };
 }

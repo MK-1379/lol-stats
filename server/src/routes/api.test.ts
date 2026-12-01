@@ -11,6 +11,7 @@ vi.mock("../repositories/matchRepository.js", () => ({
   findChampionsByIds: vi.fn(),
   findLastMatches: vi.fn(),
   findScoreboard: vi.fn(),
+  findOwnLoadouts: vi.fn(),
   findCoachMatches: vi.fn(),
 }));
 
@@ -42,6 +43,8 @@ const app = createApp();
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(matchRepository.findOwnLoadouts).mockResolvedValue([]);
+  vi.mocked(getStaticData).mockRejectedValue(new Error("Data Dragon no disponible en los tests"));
 });
 
 describe("API REST", () => {
@@ -213,6 +216,46 @@ describe("API REST", () => {
 
     expect(matchRepository.findMatches).toHaveBeenCalledWith(20, 0, "flex");
     expect(response.body.items[0].queue).toBe("flex");
+  });
+
+  it("GET /api/matches añade mis hechizos, runas y objetos de cada partida", async () => {
+    const row = (matchId: string) => ({
+      matchId,
+      puuid: "yo",
+      teamPosition: "UTILITY",
+      win: true,
+      kills: 0,
+      deaths: 2,
+      assists: 19,
+      cs: 13,
+      visionScore: 66,
+      champion: { name: "Nami" },
+      match: { queueId: 420, gameCreation: new Date("2026-12-01T10:00:00Z"), gameDuration: 1539 },
+    });
+    vi.mocked(matchRepository.findMatches).mockResolvedValue([
+      row("EUW1_1"),
+      row("EUW1_2"),
+    ] as never);
+    vi.mocked(matchRepository.countMatches).mockResolvedValue(2);
+    vi.mocked(matchRepository.findOwnLoadouts).mockResolvedValue([
+      {
+        matchId: "EUW1_1",
+        spell1: 4,
+        spell2: 7,
+        keystone: 8214,
+        subStyle: 8300,
+        items: [3870, 0, 0, 0, 0, 0, 3364],
+      },
+    ]);
+
+    const response = await request(app).get("/api/matches");
+
+    expect(matchRepository.findOwnLoadouts).toHaveBeenCalledWith(["EUW1_1", "EUW1_2"], ["yo"]);
+    expect(response.body.items[0].loadout).toMatchObject({
+      spells: [{ id: 4 }, { id: 7 }],
+      keystone: { id: 8214 },
+    });
+    expect(response.body.items[1].loadout).toBeNull();
   });
 
   it("GET /api/champions calcula winrate y KDA por campeón", async () => {

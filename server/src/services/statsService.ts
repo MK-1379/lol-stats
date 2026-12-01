@@ -4,11 +4,11 @@ import {
   type RankedQueue,
   rankedQueues,
 } from "../config/queues.js";
-import { getStaticData } from "../ddragon/staticData.js";
+import { getStaticData, type StaticData } from "../ddragon/staticData.js";
 import { HttpError } from "../middlewares/errorHandler.js";
 import * as matchRepository from "../repositories/matchRepository.js";
 import * as playerRepository from "../repositories/playerRepository.js";
-import { toLoadout } from "./loadoutService.js";
+import { type LoadoutColumns, toLoadout } from "./loadoutService.js";
 
 export function calculateKda(kills: number, deaths: number, assists: number) {
   return round((kills + assists) / Math.max(1, deaths));
@@ -128,6 +128,15 @@ export async function getMatches(limit: number, offset: number, queue: QueueFilt
     matchRepository.countMatches(queue),
   ]);
 
+  const [loadoutRows, staticData] = await Promise.all([
+    matchRepository.findOwnLoadouts(
+      rows.map((row) => row.matchId),
+      [...new Set(rows.map((row) => row.puuid))],
+    ),
+    getStaticData().catch(() => null),
+  ]);
+  const loadoutByMatch = new Map(loadoutRows.map((loadout) => [loadout.matchId, loadout]));
+
   return {
     total,
     limit,
@@ -146,8 +155,13 @@ export async function getMatches(limit: number, offset: number, queue: QueueFilt
       kda: calculateKda(row.kills, row.deaths, row.assists),
       cs: row.cs,
       visionScore: row.visionScore,
+      loadout: toOptionalLoadout(loadoutByMatch.get(row.matchId), staticData),
     })),
   };
+}
+
+function toOptionalLoadout(columns: LoadoutColumns | undefined, staticData: StaticData | null) {
+  return columns ? toLoadout(columns, staticData) : null;
 }
 
 const POSITION_ORDER = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];

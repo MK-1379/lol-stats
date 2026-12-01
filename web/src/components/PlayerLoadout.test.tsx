@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScoreboardLoadout } from "../api/types";
-import { ItemSlots, SpellsAndRunes } from "./PlayerLoadout";
+import { ItemSlots, LoadoutStrip, SpellsAndRunes } from "./PlayerLoadout";
 
 const entry = (id: number, name: string) => ({ id, name, icon: `/${id}.png` });
 
@@ -37,5 +37,16 @@ describe("ItemSlots", () => {
     render(<ItemSlots loadout={{ ...loadout, items: Array(7).fill(null) }} />);
 
     expect(screen.getByText("Sin objetos")).toBeInTheDocument();
+  });
+});
+
+describe("LoadoutStrip", () => {
+  it("muestra hechizos, runas y objetos en una sola fila", () => {
+    const { container } = render(<LoadoutStrip loadout={loadout} />);
+
+    expect(screen.getByAltText("Destello")).toBeInTheDocument();
+    expect(screen.getByAltText("Invocar a Aery")).toBeInTheDocument();
+    expect(screen.getByText(/Objetos: Ecos de Helia/)).toBeInTheDocument();
+    expect(container.querySelectorAll("img")).toHaveLength(7);
   });
 });

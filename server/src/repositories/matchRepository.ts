@@ -58,6 +58,20 @@ export function findScoreboard(matchId: string) {
   });
 }
 
+export function findOwnLoadouts(matchIds: string[], puuids: string[]) {
+  return prisma.scoreboardEntry.findMany({
+    where: { matchId: { in: matchIds }, puuid: { in: puuids } },
+    select: {
+      matchId: true,
+      spell1: true,
+      spell2: true,
+      keystone: true,
+      subStyle: true,
+      items: true,
+    },
+  });
+}
+
 export function findLastMatches(last: number, queue: QueueFilter) {
   return prisma.matchParticipant.findMany({
     where: byQueue(queue),
