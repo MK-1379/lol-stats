@@ -18,7 +18,7 @@ A background worker downloads my matches, ranks and champion mastery from the Ri
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/scoreboard.webp" alt="Expanded match with the scoreboard of all 10 players and the score breakdown" width="560"></td>
+    <td align="center"><img src="docs/screenshots/scoreboard.webp" alt="Expanded match with the scoreboard of all 10 players, their current rank, spells, runes and items, and the score breakdown" width="560"></td>
     <td align="center"><img src="docs/screenshots/mobile.webp" alt="Profile on a mobile screen" width="280"></td>
   </tr>
   <tr>
@@ -30,7 +30,7 @@ A background worker downloads my matches, ranks and champion mastery from the Ri
 ## Highlights
 
 - **End-to-end project:** data ingestion from an external API, a relational database, a layered REST API, a React SPA, tests, CI/CD and a production deployment.
-- **Rate-limit aware worker:** three scheduled jobs (my matches every 30 minutes, high-elo matches every hour, champion data every night) that only request what isn't stored yet.
+- **Rate-limit aware worker:** three scheduled jobs (my matches every 30 minutes, high-elo matches every hour, champion data every night) that only request what isn't stored yet, plus a MySQL cache with a TTL for the ranks of the other players.
 - **Explainable metrics:** the 0-10 performance score and the coaching tips are transparent rules, tested and shown with their breakdown, not a black box.
 - **Accessible and responsive:** keyboard navigation, screen reader labels, table views for every chart, light and dark themes and animations that respect "reduce motion".
 - **Automated delivery:** every push to `main` runs lint, tests and builds, builds the Docker images and deploys to an Oracle Cloud VM over SSH.
@@ -41,8 +41,8 @@ A background worker downloads my matches, ranks and champion mastery from the Ri
 
 - **Queue filter:** SoloQ+Flex, SoloQ or Flex. Every tab refetches its data for the selected queue and the choice is remembered.
 - **Overview:** current rank in each queue with its emblem, LP to the next division and the peak rank reached, top 3 champion masteries, and form over the last 20 matches (win rate, average KDA, score and roles played).
-- **Match history:** the last 100 matches, filterable by result and role.
-- **Scoreboard:** all 10 players of each match with damage, gold, CS and vision, the MVP and the breakdown of my score.
+- **Match history:** the last 100 matches, filterable by result and role, each one with my summoner spells, runes and final items.
+- **Scoreboard:** all 10 players of each match with their current rank (emblem, tier and division of the match's queue), summoner spells, keystone and secondary rune tree, final items and trinket, damage, gold, CS and vision, the MVP and the breakdown of my score.
 - **Performance score (0-10):** weighs KDA, deaths, vision, CS or assists depending on the role, plus the result.
 
 <p align="center">
@@ -85,7 +85,7 @@ Four services in Docker Compose:
 | Service | What it does | Local port |
 | --- | --- | --- |
 | `db` | MySQL 8.4 with a volume for the data | 3308 |
-| `worker` | node-cron jobs: player sync every 30 min (ranks, matches, scoreboards, builds), high-elo collector every hour, champion data every night | — |
+| `worker` | node-cron jobs: player sync every 30 min (my ranks, matches, scoreboards, builds and the ranks of the other players), high-elo collector every hour, champion data every night | — |
 | `api` | Express REST API | 3000 |
 | `web` | nginx serves the React build and proxies `/api` to the `api` container | 8080 |
 
@@ -96,8 +96,8 @@ The server is split into layers: `routes` → `controllers` (input validation wi
 | Endpoint | Returns |
 | --- | --- |
 | `GET /api/summary` | Player, ranks, peak rank and recent form |
-| `GET /api/matches` | Paginated match history |
-| `GET /api/matches/:matchId/scoreboard` | The 10 players of a match |
+| `GET /api/matches` | Paginated match history with my spells, runes and items |
+| `GET /api/matches/:matchId/scoreboard` | The 10 players of a match with their cached rank, spells, runes and items |
 | `GET /api/champions` | Stats per champion |
 | `GET /api/champions/:championKey/build?position=` | Recommended build for a champion |
 | `GET /api/masteries` | Top champion masteries |
@@ -128,7 +128,7 @@ Requirements: Docker with Docker Compose, Node.js 24 and a Riot API key ([develo
    cp .env.example .env
    ```
 
-   Fill in `.env` with your Riot API key, your Riot ID and the MySQL passwords. `DATABASE_URL` is the connection from your machine, for example `mysql://lolstats:change_me@localhost:3308/lolstats`, with the same password as `MYSQL_PASSWORD`. `AI_API_KEY` is optional: without it the Coach tab works but hides the AI summary. `HIGH_ELO_MATCHES_PER_RUN` limits the high-elo collector (`0` turns it off).
+   Fill in `.env` with your Riot API key, your Riot ID and the MySQL passwords. `DATABASE_URL` is the connection from your machine, for example `mysql://lolstats:change_me@localhost:3308/lolstats`, with the same password as `MYSQL_PASSWORD`. `AI_API_KEY` is optional: without it the Coach tab works but hides the AI summary. `HIGH_ELO_MATCHES_PER_RUN` limits the high-elo collector and `RANK_REFRESH_PER_RUN` the rank lookups for the other players in each run (`0` turns either of them off).
 
 2. Start the database and apply the migrations:
 
@@ -162,8 +162,8 @@ cd server && npm test
 cd web && npm test
 ```
 
-- **Server (91 tests):** API routes with Supertest and mocked repositories, coach rules, build aggregation, the high-elo collector, and the Riot, Data Dragon and AI clients with a mocked `fetch`.
-- **Web (75 tests):** the score formula, formatters and components with Testing Library: match history, scoreboard loading, rank card, queue selector, coach panels, mastery block and the champion build page.
+- **Server (114 tests):** API routes with Supertest and mocked repositories, coach rules, build aggregation, the high-elo collector, the rank cache refresh, the scoreboard items backfill, and the Riot, Data Dragon and AI clients with a mocked `fetch`.
+- **Web (85 tests):** the score formula, formatters and components with Testing Library: match history, scoreboard loading, player ranks, spells, runes and items, rank card, queue selector, coach panels, mastery block and the champion build page.
 
 The tests don't need a real Riot API key. On every push, GitHub Actions runs lint, tests and builds for both parts and builds the Docker images; on `main` it also deploys.
 
@@ -172,7 +172,8 @@ The tests don't need a real Riot API key. On every push, GitHub Actions runs lin
 - **One account only.** Riot's personal API key is meant for showing your own stats and has low rate limits (100 requests every 2 minutes). Searching any player, like OP.GG does, needs a production key; I've applied for one.
 - **Rank snapshots.** Riot doesn't provide LP history, so the worker stores a snapshot of the rank on every sync. The LP chart and the peak rank come from those snapshots, so they start when the worker started.
 - **Builds from stored matches, not scraping.** Build stats are computed from match and timeline data that the app already stores, plus a capped high-elo sample, so the collector stays inside the rate limits.
-- **The scoreboard has its own table** (`ScoreboardEntry`), so my own stats keep reading only my rows in `MatchParticipant`.
+- **The scoreboard has its own table** (`ScoreboardEntry`), so my own stats keep reading only my rows in `MatchParticipant`. It also stores each player's spells, keystone, secondary tree and the 7 item slots; older matches were completed by the worker, 20 per run, with one Riot call per match.
+- **Player ranks come from a cache, never from the request.** Showing the rank of 10 players would cost 10 Riot calls per opened match. Instead, the worker keeps a `PlayerRankCache` table for the players of my last 20 matches: it refreshes entries older than 12 hours, new players first, with at most 40 calls per run. The API only reads MySQL, so opening a scoreboard is instant and never spends rate limit. The rank shown is the current one (Riot has no rank history), for the queue the match was played in.
 - **The score and the coach tips aren't AI.** They're rules that can be checked on every match. The AI only writes the summary, it's cached once a day and the app works without it.
 - Matches shorter than 5 minutes (remakes) aren't stored.
 
