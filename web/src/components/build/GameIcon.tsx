@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { GameEntry } from "../../api/types";
 
 const SIZES = {
+  xs: "size-5",
   sm: "size-6",
   md: "size-9",
   lg: "size-11",

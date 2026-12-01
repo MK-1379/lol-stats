@@ -271,6 +271,11 @@ describe("API REST", () => {
       damageToChampions: 12000,
       champion: { id: 89, key: "Leona", name: "Leona" },
       match: { queueId: 420 },
+      spell1: 4,
+      spell2: 14,
+      keystone: 8439,
+      subStyle: 8300,
+      items: [3190, 0, 0, 0, 0, 0, 3364],
     });
     vi.mocked(matchRepository.findScoreboard).mockResolvedValue([
       entry("rival", 100, "TOP", true),
@@ -278,6 +283,7 @@ describe("API REST", () => {
       entry("yo", 200, "UTILITY", false),
     ] as never);
     vi.mocked(playerRepository.findPlayer).mockResolvedValue({ puuid: "yo" } as never);
+    vi.mocked(getStaticData).mockRejectedValue(new Error("Data Dragon caído"));
     vi.mocked(playerRepository.findCachedRanks).mockResolvedValue([
       {
         puuid: "yo",
@@ -314,6 +320,12 @@ describe("API REST", () => {
     });
     expect(myTeam.players[0].rank).toEqual({ status: "unranked" });
     expect(enemyTeam.players[0].rank).toBeNull();
+    expect(myTeam.players[1].loadout).toMatchObject({
+      spells: [{ id: 4 }, { id: 14 }],
+      keystone: { id: 8439, name: "#8439" },
+      secondary: { id: 8300 },
+    });
+    expect(myTeam.players[1].loadout.items[1]).toBeNull();
     expect(enemyTeam).toMatchObject({ teamId: 100, isMyTeam: false, win: true });
     expect(response.body.teams[0].players[0]).not.toHaveProperty("puuid");
   });

@@ -2,10 +2,12 @@ import cron from "node-cron";
 import { env } from "./config/env.js";
 import { syncChampions } from "./sync/syncChampions.js";
 import { syncPlayer } from "./sync/syncPlayer.js";
-import { syncScoreboards } from "./sync/scoreboard.js";
+import { fillMissingLoadouts, syncScoreboards } from "./sync/scoreboard.js";
 import { syncOwnBuilds } from "./sync/syncBuilds.js";
 import { syncHighEloBuilds } from "./sync/syncHighElo.js";
 import { syncScoreboardRanks } from "./sync/syncRanks.js";
+
+const LOADOUT_BACKFILL_PER_RUN = 20;
 
 async function runChampionSync() {
   try {
@@ -25,6 +27,10 @@ async function runPlayerSync() {
     const scoreboards = await syncScoreboards();
     if (scoreboards.filled > 0) {
       console.log(`[worker] Marcadores completados: ${scoreboards.filled}`);
+    }
+    const loadouts = await fillMissingLoadouts(LOADOUT_BACKFILL_PER_RUN);
+    if (loadouts.filled > 0) {
+      console.log(`[worker] Objetos y runas completados: ${loadouts.filled} partidas`);
     }
     const builds = await syncOwnBuilds();
     if (builds.filled > 0) {

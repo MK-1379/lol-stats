@@ -83,6 +83,7 @@ const participantSchema = z.object({
   item3: z.number(),
   item4: z.number(),
   item5: z.number(),
+  item6: z.number().default(0),
   perks: z.object({
     statPerks: z.object({
       offense: z.number(),

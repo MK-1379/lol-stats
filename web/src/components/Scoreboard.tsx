@@ -5,6 +5,7 @@ import { csPerMinute, formatPosition, kdaTone, opggUrl } from "../utils/format";
 import { performanceScore, scoreTone } from "../utils/score";
 import { ChampionBuildLink } from "./ChampionBuildLink";
 import { ChampionIcon } from "./ChampionIcon";
+import { ItemSlots, SpellsAndRunes } from "./PlayerLoadout";
 import { PlayerRank } from "./PlayerRank";
 import { StateMessage } from "./ui/StateMessage";
 
@@ -83,11 +84,14 @@ function TeamTable({ team, scores, mvp, maxDamage, durationSeconds }: TeamTableP
           <th scope="col" className="w-12 py-1 text-right font-semibold">
             Nota
           </th>
-          <th scope="col" className="w-24 py-1 text-right font-semibold sm:w-28">
+          <th scope="col" className="w-20 py-1 text-right font-semibold">
             KDA
           </th>
-          <th scope="col" className="hidden w-28 py-1 pl-4 font-semibold sm:table-cell">
+          <th scope="col" className="hidden w-24 py-1 pl-4 font-semibold sm:table-cell">
             Daño
+          </th>
+          <th scope="col" className="hidden w-24 py-1 pl-2 font-semibold sm:table-cell">
+            Objetos
           </th>
           <th scope="col" className="hidden w-20 py-1 text-right font-semibold md:table-cell">
             CS
@@ -146,6 +150,7 @@ function PlayerRow({ order, player, score, isMvp, maxDamage, durationSeconds }: 
             </span>
             <span className="sr-only">Nivel {player.champLevel}</span>
           </span>
+          {player.loadout && <SpellsAndRunes loadout={player.loadout} />}
           <span className="min-w-0">
             <span className="flex min-w-0 items-center gap-1.5">
               {player.gameName ? (
@@ -204,6 +209,9 @@ function PlayerRow({ order, player, score, isMvp, maxDamage, durationSeconds }: 
             style={{ width: `${(player.damageToChampions / maxDamage) * 100}%` }}
           />
         </span>
+      </td>
+      <td className="hidden py-1.5 pl-2 sm:table-cell">
+        {player.loadout && <ItemSlots loadout={player.loadout} />}
       </td>
       <td className="hidden py-1.5 text-right tabular-nums md:table-cell">
         <span className="block">{player.cs}</span>

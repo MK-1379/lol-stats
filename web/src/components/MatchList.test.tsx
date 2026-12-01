@@ -116,6 +116,7 @@ describe("MatchList", () => {
               position: "BOTTOM",
               champLevel: 15,
               rank: { status: "ranked", tier: "DIAMOND", division: "IV", leaguePoints: 12 },
+              loadout: null,
               win: true,
               kills: 9,
               deaths: 2,
