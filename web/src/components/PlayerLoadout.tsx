@@ -19,7 +19,29 @@ export function SpellsAndRunes({ loadout }: { loadout: ScoreboardLoadout }) {
   );
 }
 
-export function ItemSlots({ loadout }: { loadout: ScoreboardLoadout }) {
+export function LoadoutStrip({ loadout }: { loadout: ScoreboardLoadout }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="flex gap-0.5">
+        {loadout.spells.map((spell, index) => (
+          <GameIcon key={`${spell.id}-${index}`} entry={spell} size="xs" />
+        ))}
+      </span>
+      <span className="flex gap-0.5">
+        <GameIcon entry={loadout.keystone} size="xs" round />
+        <GameIcon entry={loadout.secondary} size="xs" round />
+      </span>
+      <ItemSlots loadout={loadout} inline />
+    </div>
+  );
+}
+
+type ItemSlotsProps = {
+  loadout: ScoreboardLoadout;
+  inline?: boolean;
+};
+
+export function ItemSlots({ loadout, inline = false }: ItemSlotsProps) {
   const inventory = loadout.items.slice(0, TRINKET_SLOT);
   const trinket = loadout.items[TRINKET_SLOT] ?? null;
   const owned = loadout.items.filter((item) => item !== null);
@@ -29,7 +51,7 @@ export function ItemSlots({ loadout }: { loadout: ScoreboardLoadout }) {
       <span className="sr-only">
         {owned.length > 0 ? `Objetos: ${owned.map((item) => item.name).join(", ")}` : "Sin objetos"}
       </span>
-      <span aria-hidden="true" className="grid grid-cols-3 gap-0.5">
+      <span aria-hidden="true" className={inline ? "flex gap-0.5" : "grid grid-cols-3 gap-0.5"}>
         {inventory.map((item, index) => (
           <ItemSlot key={index} item={item} />
         ))}

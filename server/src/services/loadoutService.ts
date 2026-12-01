@@ -4,7 +4,7 @@ import type { StaticData, StaticEntry } from "../ddragon/staticData.js";
 const ITEM_SLOTS = 7;
 const itemIds = z.array(z.number()).length(ITEM_SLOTS);
 
-type LoadoutColumns = {
+export type LoadoutColumns = {
   spell1: number | null;
   spell2: number | null;
   keystone: number | null;

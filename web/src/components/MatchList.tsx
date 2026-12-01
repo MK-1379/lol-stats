@@ -11,6 +11,7 @@ import {
 import { performanceScore, scoreTone } from "../utils/score";
 import { ChampionBuildLink } from "./ChampionBuildLink";
 import { ChampionIcon } from "./ChampionIcon";
+import { LoadoutStrip } from "./PlayerLoadout";
 import { Scoreboard } from "./Scoreboard";
 import { Panel } from "./ui/Panel";
 import { PositionIcon } from "./ui/PositionIcon";
@@ -248,6 +249,12 @@ function MatchRow({ match, isBest, order }: MatchRowProps) {
             <dd className="tabular-nums">{match.visionScore}</dd>
           </div>
         </dl>
+
+        {match.loadout && (
+          <div className="col-span-3 col-start-1 row-start-3 sm:col-span-3 sm:col-start-2 sm:row-start-2">
+            <LoadoutStrip loadout={match.loadout} />
+          </div>
+        )}
 
         <button
           type="button"

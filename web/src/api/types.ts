@@ -44,6 +44,7 @@ export type MatchItem = {
   kda: number;
   cs: number;
   visionScore: number;
+  loadout: ScoreboardLoadout | null;
 };
 
 export type MatchPage = {
