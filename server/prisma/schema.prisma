@@ -81,6 +81,11 @@ model ScoreboardEntry {
   visionScore       Int
   goldEarned        Int
   damageToChampions Int
+  spell1            Int?
+  spell2            Int?
+  keystone          Int?
+  subStyle          Int?
+  items             Json?
 
   match    Match    @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
   champion Champion @relation(fields: [championId], references: [id])

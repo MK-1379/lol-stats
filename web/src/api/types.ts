@@ -91,6 +91,13 @@ export type ScoreboardRank =
   | { status: "ranked"; tier: string; division: string; leaguePoints: number }
   | { status: "unranked" };
 
+export type ScoreboardLoadout = {
+  spells: GameEntry[];
+  keystone: GameEntry;
+  secondary: GameEntry;
+  items: (GameEntry | null)[];
+};
+
 export type ScoreboardPlayer = {
   gameName: string;
   tagLine: string;
@@ -99,6 +106,7 @@ export type ScoreboardPlayer = {
   position: string;
   champLevel: number;
   rank: ScoreboardRank | null;
+  loadout: ScoreboardLoadout | null;
   win: boolean;
   kills: number;
   deaths: number;

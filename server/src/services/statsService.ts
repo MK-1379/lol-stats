@@ -4,9 +4,11 @@ import {
   type RankedQueue,
   rankedQueues,
 } from "../config/queues.js";
+import { getStaticData } from "../ddragon/staticData.js";
 import { HttpError } from "../middlewares/errorHandler.js";
 import * as matchRepository from "../repositories/matchRepository.js";
 import * as playerRepository from "../repositories/playerRepository.js";
+import { toLoadout } from "./loadoutService.js";
 
 export function calculateKda(kills: number, deaths: number, assists: number) {
   return round((kills + assists) / Math.max(1, deaths));
@@ -193,9 +195,10 @@ export async function getScoreboard(matchId: string) {
     throw new HttpError(404, "Esta partida todavía no tiene marcador");
   }
 
-  const cachedRanks = await playerRepository.findCachedRanks(
-    entries.map((entry) => entry.puuid),
-  );
+  const [cachedRanks, staticData] = await Promise.all([
+    playerRepository.findCachedRanks(entries.map((entry) => entry.puuid)),
+    getStaticData().catch(() => null),
+  ]);
   const rankByPuuid = new Map(cachedRanks.map((cache) => [cache.puuid, cache]));
   const queueId = entries[0].match.queueId;
 
@@ -225,6 +228,7 @@ export async function getScoreboard(matchId: string) {
           position: entry.teamPosition,
           champLevel: entry.champLevel,
           rank: pickRank(rankByPuuid.get(entry.puuid), queueId),
+          loadout: toLoadout(entry, staticData),
           win: entry.win,
           kills: entry.kills,
           deaths: entry.deaths,
