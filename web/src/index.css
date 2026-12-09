@@ -100,6 +100,7 @@
   --color-faint: var(--faint);
   --color-brand: var(--brand);
   --color-gold: var(--gold);
+  --color-ok: var(--ok);
   --color-win: var(--win);
   --color-win-bg: var(--win-bg);
   --color-loss: var(--loss);
@@ -121,6 +122,7 @@
   --faint: #61577d;
   --brand: #6d28d9;
   --gold: #8a6110;
+  --ok: #15803d;
   --win: #1c63c7;
   --win-bg: #e6f0fc;
   --loss: #c22f42;
@@ -151,6 +153,7 @@
   --faint: #8f86ad;
   --brand: #a78bfa;
   --gold: #e2b65c;
+  --ok: #4ade80;
   --win: #4a9bf5;
   --win-bg: #13203d;
   --loss: #f0596a;
@@ -166,6 +169,7 @@
 
 html {
   scrollbar-gutter: stable;
+  scroll-padding-top: 4.5rem;
 }
 
 body {

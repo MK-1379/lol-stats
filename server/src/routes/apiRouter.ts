@@ -7,6 +7,8 @@ apiRouter.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+apiRouter.get("/meta", statsController.getMeta);
+apiRouter.get("/champion-list", statsController.getChampionList);
 apiRouter.get("/summary", statsController.getSummary);
 apiRouter.get("/matches", statsController.getMatches);
 apiRouter.get("/matches/:matchId/scoreboard", statsController.getScoreboard);
