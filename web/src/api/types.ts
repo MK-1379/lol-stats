@@ -229,3 +229,14 @@ export type ChampionBuild = {
   lateItems: BuildOption<GameEntry>[];
   skills: SkillOrder | null;
 };
+
+export type AppMeta = {
+  region: string;
+  patch: string | null;
+  lastSyncAt: string | null;
+};
+
+export type ChampionListEntry = {
+  key: string;
+  name: string;
+};

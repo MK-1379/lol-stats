@@ -11,6 +11,13 @@ export function findLatestRank(queueType: string) {
   });
 }
 
+export function findLastSync() {
+  return prisma.rankSnapshot.findFirst({
+    orderBy: { takenAt: "desc" },
+    select: { takenAt: true },
+  });
+}
+
 export function findRankHistory(since: Date, queueType: string) {
   return prisma.rankSnapshot.findMany({
     where: { queueType, takenAt: { gte: since } },

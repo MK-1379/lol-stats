@@ -4,6 +4,13 @@ export function findChampionByKey(key: string) {
   return prisma.champion.findUnique({ where: { key } });
 }
 
+export function findAllChampions() {
+  return prisma.champion.findMany({
+    select: { key: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export function findBuildSamples(championId: number) {
   return prisma.buildSample.findMany({
     where: { championId },

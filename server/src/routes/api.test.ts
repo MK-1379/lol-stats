@@ -20,12 +20,14 @@ vi.mock("../repositories/playerRepository.js", () => ({
   findLatestRank: vi.fn(),
   findRankHistory: vi.fn(),
   findRankLevels: vi.fn(),
+  findLastSync: vi.fn(),
   findTopMasteries: vi.fn(),
   findCachedRanks: vi.fn(),
 }));
 
 vi.mock("../repositories/buildRepository.js", () => ({
   findChampionByKey: vi.fn(),
+  findAllChampions: vi.fn(),
   findBuildSamples: vi.fn(),
 }));
 
@@ -53,6 +55,51 @@ describe("API REST", () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok" });
+  });
+
+  it("GET /api/meta devuelve región, parche y última sincronización", async () => {
+    vi.mocked(getStaticData).mockResolvedValue({
+      version: "16.24.1",
+      items: new Map(),
+      runes: new Map(),
+      spells: new Map(),
+    });
+    vi.mocked(playerRepository.findLastSync).mockResolvedValue({
+      takenAt: new Date("2026-12-09T15:30:00.000Z"),
+    });
+
+    const response = await request(app).get("/api/meta");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      region: "EUW",
+      patch: "26.24",
+      lastSyncAt: "2026-12-09T15:30:00.000Z",
+    });
+  });
+
+  it("GET /api/meta sigue respondiendo sin parche si Data Dragon falla", async () => {
+    vi.mocked(playerRepository.findLastSync).mockResolvedValue(null);
+
+    const response = await request(app).get("/api/meta");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ region: "EUW", patch: null, lastSyncAt: null });
+  });
+
+  it("GET /api/champion-list devuelve la clave y el nombre de cada campeón", async () => {
+    vi.mocked(buildRepository.findAllChampions).mockResolvedValue([
+      { key: "Ahri", name: "Ahri" },
+      { key: "Kaisa", name: "Kai'Sa" },
+    ]);
+
+    const response = await request(app).get("/api/champion-list");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      { key: "Ahri", name: "Ahri" },
+      { key: "Kaisa", name: "Kai'Sa" },
+    ]);
   });
 
   it("GET /api/matches usa limit=20 y offset=0 por defecto", async () => {
