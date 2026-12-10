@@ -7,7 +7,7 @@ import {
   formatPoints,
   formatPosition,
   formatRank,
-  masteryColor,
+  masteryCrestUrl,
   nextDivision,
   opggUrl,
   tierColor,
@@ -88,12 +88,15 @@ describe("formatPoints", () => {
   });
 });
 
-describe("masteryColor", () => {
-  it("cambia de color en los niveles 5 y 10", () => {
-    expect(masteryColor(4)).toBe(masteryColor(1));
-    expect(masteryColor(5)).not.toBe(masteryColor(4));
-    expect(masteryColor(10)).not.toBe(masteryColor(9));
-    expect(masteryColor(97)).toBe(masteryColor(10));
+describe("masteryCrestUrl", () => {
+  it("usa el emblema oficial de cada nivel y el del 10 a partir del nivel 10", () => {
+    expect(masteryCrestUrl(3)).toMatch(/\/mastery-3\.png$/);
+    expect(masteryCrestUrl(10)).toMatch(/\/mastery-10\.png$/);
+    expect(masteryCrestUrl(97)).toBe(masteryCrestUrl(10));
+  });
+
+  it("nunca pide un emblema por debajo del nivel 1", () => {
+    expect(masteryCrestUrl(0)).toBe(masteryCrestUrl(1));
   });
 });
 

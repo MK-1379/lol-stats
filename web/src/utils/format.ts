@@ -168,10 +168,11 @@ export function formatPoints(points: number) {
   return `${pointsFormatter.format(points)} pts`;
 }
 
-export function masteryColor(level: number) {
-  if (level >= 10) return "#d8ab4f";
-  if (level >= 5) return "#9aa8b4";
-  return "#b0703a";
+const MAX_MASTERY_CREST = 10;
+
+export function masteryCrestUrl(level: number) {
+  const crest = Math.min(Math.max(level, 1), MAX_MASTERY_CREST);
+  return `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-shared-components/global/default/mastery-${crest}.png`;
 }
 
 export function kdaTone(kda: number) {
