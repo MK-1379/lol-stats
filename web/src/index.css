@@ -29,6 +29,7 @@
   --animate-rise: rise 0.5s var(--ease-out-quint) var(--stagger, 0ms) both;
   --animate-draw-bar: draw-bar 0.45s var(--ease-out-quint) calc(var(--stagger, 0ms) + 150ms) both;
   --animate-fill-up: fill-up 0.9s var(--ease-out-quint) calc(var(--stagger, 0ms) + 100ms) both;
+  --animate-ring-fill: ring-fill 0.9s var(--ease-out-quint) calc(var(--stagger, 0ms) + 100ms) both;
   --animate-flare: flare 1.6s ease-out calc(var(--stagger, 0ms) + 100ms) both;
   --animate-grow-x: grow-x 0.7s var(--ease-out-quint) calc(var(--stagger, 0ms) + 150ms) both;
   --animate-panel-in: panel-in 0.3s var(--ease-out-quint) both;
@@ -48,6 +49,11 @@
   @keyframes fill-up {
     from {
       transform: scaleY(0);
+    }
+  }
+  @keyframes ring-fill {
+    from {
+      stroke-dasharray: 0 10;
     }
   }
   @keyframes flare {
