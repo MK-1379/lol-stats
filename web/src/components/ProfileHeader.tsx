@@ -29,7 +29,7 @@ export function ProfileHeader() {
       {main && <SplashBanner champion={main} />}
       <div className="mx-auto max-w-[1080px] px-4 py-5">
         {isPending ? (
-          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-5">
+          <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
             <span className="sr-only">Cargando perfil…</span>
             <div className="size-14 shrink-0 rounded-ui bg-panel-2 motion-safe:animate-pulse sm:size-[72px]" />
             <div className="min-w-0 flex-1 basis-48 space-y-2">
@@ -43,7 +43,7 @@ export function ProfileHeader() {
             No se pudo cargar el perfil: {error.message}
           </p>
         ) : (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
             <ProfileIcon
               iconId={data.player.profileIconId}
               name={data.player.gameName}
