@@ -7,7 +7,7 @@ export function NavLinks() {
   const currentSection = pathname === "/" ? hash.slice(1) || "resumen" : null;
 
   return (
-    <nav aria-label="Principal" className="hidden lg:block">
+    <nav aria-label="Principal" className="ml-auto min-w-0 overflow-x-auto">
       <ul className="flex items-center gap-0.5">
         {PROFILE_SECTIONS.map((section) => {
           const isCurrent = section.id === currentSection;
@@ -17,7 +17,7 @@ export function NavLinks() {
                 to={{ pathname: "/", hash: section.id }}
                 onClick={scrollToTop}
                 aria-current={isCurrent ? "page" : undefined}
-                className={`focus-ring block rounded-ui px-2.5 py-1.5 text-small font-semibold transition-colors ${
+                className={`focus-ring block rounded-ui px-1.5 py-1.5 text-meta whitespace-nowrap sm:px-2.5 sm:text-small font-semibold transition-colors ${
                   isCurrent ? "bg-panel-2 text-ink" : "text-muted hover:bg-panel-2 hover:text-ink"
                 }`}
               >

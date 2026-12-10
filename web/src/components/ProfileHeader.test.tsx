@@ -23,7 +23,7 @@ function renderHeader() {
   render(
     <QueryClientProvider client={queryClient}>
       <QueueProvider>
-        <ProfileHeader tabs={null} />
+        <ProfileHeader />
       </QueueProvider>
     </QueryClientProvider>,
   );

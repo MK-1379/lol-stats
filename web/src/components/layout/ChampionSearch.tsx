@@ -8,18 +8,6 @@ export function ChampionSearch() {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    function onKeyDown(event: globalThis.KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setOpen(true);
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   function close() {
     setOpen(false);
     triggerRef.current?.focus();
@@ -32,14 +20,10 @@ export function ChampionSearch() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
         className="focus-ring flex size-9 shrink-0 items-center justify-center gap-2 rounded-ui whitespace-nowrap border border-line bg-panel-2 text-small text-faint transition-colors hover:border-faint hover:text-muted xl:w-48 xl:justify-start xl:px-2.5"
       >
         <SearchIcon />
         <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">Buscar campeón…</span>
-        <kbd className="ml-auto hidden rounded-[3px] border border-line px-1 font-sans text-caption font-semibold text-muted xl:inline">
-          Ctrl K
-        </kbd>
       </button>
       {open && <SearchDialog onClose={close} />}
     </>

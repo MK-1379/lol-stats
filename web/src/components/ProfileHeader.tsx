@@ -1,5 +1,5 @@
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { ChampionStat } from "../api/types";
 import { useQueue } from "../hooks/useQueue";
 import { useSummary } from "../hooks/useSummary";
@@ -14,11 +14,7 @@ import { QUEUE_OPTIONS } from "../utils/queue";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { SplashBanner } from "./ui/SplashBanner";
 
-type ProfileHeaderProps = {
-  tabs: ReactNode;
-};
-
-export function ProfileHeader({ tabs }: ProfileHeaderProps) {
+export function ProfileHeader() {
   const { queue, setQueue } = useQueue();
   const { data, isPending, isError, error } = useSummary();
   const { data: snapshots } = useRankHistory(30);
@@ -31,7 +27,7 @@ export function ProfileHeader({ tabs }: ProfileHeaderProps) {
   return (
     <div className="relative isolate overflow-hidden border-b border-line bg-panel">
       {main && <SplashBanner champion={main} />}
-      <div className="mx-auto max-w-[1080px] px-4 pt-5">
+      <div className="mx-auto max-w-[1080px] px-4 py-5">
         {isPending ? (
           <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-5">
             <span className="sr-only">Cargando perfil…</span>
@@ -75,7 +71,6 @@ export function ProfileHeader({ tabs }: ProfileHeaderProps) {
             </button>
           </div>
         )}
-        {tabs}
       </div>
     </div>
   );

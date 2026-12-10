@@ -40,11 +40,11 @@ afterEach(() => {
 });
 
 describe("Buscador de campeones", () => {
-  it("se abre con Ctrl+K y pone el foco en el campo de búsqueda", async () => {
+  it("se abre al pulsar el botón y pone el foco en el campo de búsqueda", async () => {
     const user = userEvent.setup();
     renderSearch();
 
-    await user.keyboard("{Control>}k{/Control}");
+    await user.click(screen.getByRole("button", { name: /buscar campeón/i }));
 
     expect(screen.getByRole("dialog", { name: "Buscar campeón" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Nombre del campeón" })).toHaveFocus();

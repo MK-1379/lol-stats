@@ -118,37 +118,6 @@
 }
 
 :root {
-  --bg: #f4f1fa;
-  --panel: #ffffff;
-  --panel-2: #f8f6fc;
-  --line: #e1dbee;
-  --control: #8a7fa8;
-  --ink: #1b1430;
-  --muted: #544a70;
-  --faint: #61577d;
-  --brand: #6d28d9;
-  --gold: #8a6110;
-  --ok: #15803d;
-  --win: #1c63c7;
-  --win-bg: #e6f0fc;
-  --loss: #c22f42;
-  --loss-bg: #fbe9ec;
-  --perf-1: #cfb27c;
-  --perf-2: #b39246;
-  --perf-3: #7d6a12;
-  --perf-4: #a34c00;
-
-  --chart-accent: var(--brand);
-  --chart-grid: var(--line);
-  --chart-axis: var(--muted);
-  --chart-surface: var(--panel);
-  --chart-band: var(--panel-2);
-  --banner-opacity: 0.3;
-
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
   --bg: #0e0a19;
   --panel: #161026;
   --panel-2: #1f1833;
@@ -168,6 +137,12 @@
   --perf-2: #9b7a3a;
   --perf-3: #d9b44a;
   --perf-4: #ff9f45;
+
+  --chart-accent: var(--brand);
+  --chart-grid: var(--line);
+  --chart-axis: var(--muted);
+  --chart-surface: var(--panel);
+  --chart-band: var(--panel-2);
   --banner-opacity: 0.45;
 
   color-scheme: dark;
