@@ -4,7 +4,12 @@ import type { ChampionStat } from "../api/types";
 import { useQueue } from "../hooks/useQueue";
 import { useSummary } from "../hooks/useSummary";
 import { useChampionStats, useRankHistory } from "../hooks/useStats";
-import { formatRelative, profileIconUrl, tierColor } from "../utils/format";
+import {
+  formatRelative,
+  profileIconFallbackUrl,
+  profileIconUrl,
+  tierColor,
+} from "../utils/format";
 import { QUEUE_OPTIONS } from "../utils/queue";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { SplashBanner } from "./ui/SplashBanner";
@@ -84,7 +89,9 @@ function mostPlayed(champions: ChampionStat[] = []) {
 }
 
 function ProfileIcon({ iconId, name, tier }: { iconId: number; name: string; tier?: string }) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const sources = [profileIconUrl(iconId), profileIconFallbackUrl(iconId)];
+  const src = sources[attempt];
   const color = tierColor(tier);
   const box = "size-14 shrink-0 rounded-ui border-2 sm:size-[72px]";
   const frame = {
@@ -92,7 +99,7 @@ function ProfileIcon({ iconId, name, tier }: { iconId: number; name: string; tie
     boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 22%, transparent), 0 0 18px color-mix(in srgb, ${color} 45%, transparent)`,
   };
 
-  if (failed) {
+  if (!src) {
     return (
       <div
         style={{ ...frame, color }}
@@ -105,11 +112,11 @@ function ProfileIcon({ iconId, name, tier }: { iconId: number; name: string; tie
 
   return (
     <img
-      src={profileIconUrl(iconId)}
+      src={src}
       alt=""
       width={72}
       height={72}
-      onError={() => setFailed(true)}
+      onError={() => setAttempt((current) => current + 1)}
       style={frame}
       className={box}
     />

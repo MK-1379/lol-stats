@@ -77,6 +77,10 @@ export function profileIconUrl(profileIconId: number) {
   return `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img/profileicon/${profileIconId}.png`;
 }
 
+export function profileIconFallbackUrl(profileIconId: number) {
+  return `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${profileIconId}.jpg`;
+}
+
 export function nextDivision(tier: string, rank: string) {
   const tierIndex = TIERS.indexOf(tier);
   if (tierIndex === -1) {
