@@ -10,9 +10,7 @@ import { RankCard } from "../components/RankCard";
 import { RecentSummary } from "../components/RecentSummary";
 import { Panel } from "../components/ui/Panel";
 import { StateMessage } from "../components/ui/StateMessage";
-import { Tabs } from "../components/ui/Tabs";
 import { useRecentMatches } from "../hooks/useMatches";
-import { useChampionStats } from "../hooks/useStats";
 import { useTab } from "../hooks/useTab";
 
 const TAB_IDS = ["resumen", "campeones", "rendimiento", "coach"] as const;
@@ -20,38 +18,17 @@ type TabId = (typeof TAB_IDS)[number];
 
 export function ProfilePage() {
   const [tab, selectTab] = useTab<TabId>(TAB_IDS, "resumen");
-  const { data: champions } = useChampionStats();
 
   return (
     <>
-      <ProfileHeader
-        tabs={
-          <Tabs<TabId>
-            label="Secciones del perfil"
-            selected={tab}
-            onSelect={selectTab}
-            tabs={[
-              { id: "resumen", label: "Resumen" },
-              { id: "campeones", label: "Campeones", count: champions?.length },
-              { id: "rendimiento", label: "Rendimiento" },
-              { id: "coach", label: "Coach" },
-            ]}
-          />
-        }
-      />
+      <ProfileHeader />
 
       <main
         id="contenido"
         tabIndex={-1}
         className="mx-auto w-full max-w-[1080px] flex-1 px-4 py-4 outline-none"
       >
-        <div
-          key={tab}
-          id={`panel-${tab}`}
-          role="tabpanel"
-          aria-labelledby={`tab-${tab}`}
-          className="motion-safe:animate-panel-in"
-        >
+        <div key={tab} className="motion-safe:animate-panel-in">
           {tab === "resumen" && <SummaryTab onShowChampions={() => selectTab("campeones")} />}
           {tab === "campeones" && <ChampionPool />}
           {tab === "rendimiento" && (
