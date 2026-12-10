@@ -1,12 +1,4 @@
-import { hexagonFill, hexagonPoints } from "../../utils/hexagon";
 import type { ScoreLevel } from "../../utils/score";
-
-const FILL: Record<ScoreLevel, string> = {
-  1: "fill-perf-1",
-  2: "fill-perf-2",
-  3: "fill-perf-3",
-  4: "fill-perf-4",
-};
 
 const STROKE: Record<ScoreLevel, string> = {
   1: "stroke-perf-1",
@@ -22,27 +14,28 @@ type ScoreBadgeProps = {
 };
 
 export function ScoreBadge({ score, level, className = "size-6" }: ScoreBadgeProps) {
-  const fill = hexagonFill(score / 10);
+  const progress = Math.min(Math.max(score, 0), 10);
 
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 32 32"
-      className={`shrink-0 overflow-visible ${level === 4 ? "motion-safe:animate-flare" : ""} ${className}`}
+      className={`shrink-0 -rotate-90 overflow-visible ${level === 4 ? "motion-safe:animate-flare" : ""} ${className}`}
     >
-      <polygon points={hexagonPoints()} className="fill-panel-2" />
-      {fill.length > 0 && (
-        <polygon
-          points={hexagonPoints(fill)}
-          className={`origin-bottom [transform-box:fill-box] motion-safe:animate-fill-up ${FILL[level]}`}
+      <circle cx="16" cy="16" r="13" fill="none" strokeWidth={5} className="stroke-panel-2" />
+      {progress > 0 && (
+        <circle
+          cx="16"
+          cy="16"
+          r="13"
+          fill="none"
+          strokeWidth={5}
+          strokeLinecap="round"
+          pathLength={10}
+          strokeDasharray={`${progress} 10`}
+          className={`motion-safe:animate-ring-fill ${STROKE[level]}`}
         />
       )}
-      <polygon
-        points={hexagonPoints()}
-        className={`fill-none ${STROKE[level]}`}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }
