@@ -16,6 +16,7 @@ vi.mock("../repositories/matchRepository.js", () => ({
   findChampionMatchups: vi.fn(),
   findTimeline: vi.fn(),
   findTeamId: vi.fn(),
+  findPlaystyleRows: vi.fn(),
 }));
 
 vi.mock("../repositories/playerRepository.js", () => ({
@@ -593,5 +594,24 @@ describe("API REST", () => {
 
     expect(response.status).toBe(400);
     expect(matchRepository.findTimeline).not.toHaveBeenCalled();
+  });
+
+  it("GET /api/playstyle filtra por cola y devuelve la comparación", async () => {
+    vi.mocked(playerRepository.findPlayer).mockResolvedValue({ puuid: "me" } as never);
+    vi.mocked(matchRepository.findPlaystyleRows).mockResolvedValue([]);
+
+    const response = await request(app).get("/api/playstyle?queue=solo");
+
+    expect(response.status).toBe(200);
+    expect(matchRepository.findPlaystyleRows).toHaveBeenCalledWith("me", "solo");
+    expect(response.body).toEqual({
+      recent: null,
+      season: null,
+      sides: [
+        { side: "blue", games: 0, wins: 0, winrate: 0 },
+        { side: "red", games: 0, wins: 0, winrate: 0 },
+      ],
+      hours: [],
+    });
   });
 });

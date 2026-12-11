@@ -251,6 +251,27 @@ export type GoldTimeline = {
   objectives: { minute: number; type: ObjectiveType; mine: boolean }[];
 };
 
+export type PlaystyleMetrics = {
+  games: number;
+  winrate: number;
+  kda: number;
+  deaths: number;
+  killParticipation: number;
+  csPerMinute: number;
+  visionPerMinute: number;
+  goldPerMinute: number;
+  damagePerMinute: number;
+};
+
+export type WinStats = { games: number; wins: number; winrate: number };
+
+export type Playstyle = {
+  recent: PlaystyleMetrics | null;
+  season: PlaystyleMetrics | null;
+  sides: ({ side: "blue" | "red" } & WinStats)[];
+  hours: ({ hour: number } & WinStats)[];
+};
+
 export type AppMeta = {
   region: string;
   patch: string | null;

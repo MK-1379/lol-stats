@@ -121,3 +121,28 @@ export function findTeamId(matchId: string, puuid: string) {
     select: { teamId: true },
   });
 }
+
+export function findPlaystyleRows(puuid: string, queue: QueueFilter) {
+  return prisma.scoreboardEntry.findMany({
+    where: { puuid, ...byQueue(queue) },
+    orderBy: { match: { gameCreation: "desc" } },
+    select: {
+      teamId: true,
+      win: true,
+      kills: true,
+      deaths: true,
+      assists: true,
+      cs: true,
+      visionScore: true,
+      goldEarned: true,
+      damageToChampions: true,
+      match: {
+        select: {
+          gameCreation: true,
+          gameDuration: true,
+          scoreboard: { select: { teamId: true, kills: true } },
+        },
+      },
+    },
+  });
+}

@@ -1,10 +1,12 @@
 import { ChampionPool } from "../components/ChampionPool";
 import { CoachPanel } from "../components/CoachPanel";
 import { ChampionsMini } from "../components/ChampionsMini";
+import { HourChart } from "../components/charts/HourChart";
 import { KdaChart } from "../components/charts/KdaChart";
 import { RankChart } from "../components/charts/RankChart";
 import { MasteryCard } from "../components/MasteryCard";
 import { MatchList } from "../components/MatchList";
+import { PlaystylePanel } from "../components/PlaystylePanel";
 import { ProfileHeader } from "../components/ProfileHeader";
 import { RankCard } from "../components/RankCard";
 import { RecentSummary } from "../components/RecentSummary";
@@ -35,6 +37,8 @@ export function ProfilePage() {
             <div className="grid gap-gap lg:grid-cols-2">
               <RankChart />
               <KdaChart />
+              <PlaystylePanel />
+              <HourChart />
             </div>
           )}
           {tab === "coach" && <CoachPanel />}
