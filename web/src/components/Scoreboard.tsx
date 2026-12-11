@@ -8,6 +8,7 @@ import { ChampionIcon } from "./ChampionIcon";
 import { GoldChart } from "./charts/GoldChart";
 import { ItemSlots, SpellsAndRunes } from "./PlayerLoadout";
 import { PlayerRank } from "./PlayerRank";
+import { TeamStats } from "./TeamStats";
 import { StateMessage } from "./ui/StateMessage";
 
 type ScoreboardProps = {
@@ -49,6 +50,7 @@ export function Scoreboard({ matchId, durationSeconds }: ScoreboardProps) {
           durationSeconds={durationSeconds}
         />
       ))}
+      {data.teams.length === 2 && <TeamStats teams={data.teams} />}
       <GoldChart matchId={matchId} />
     </div>
   );
