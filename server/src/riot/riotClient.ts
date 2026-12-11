@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { env } from "../config/env.js";
+import { RateLimiter } from "./rateLimiter.js";
 
 const REGIONAL = "https://europe.api.riotgames.com";
 const PLATFORM = "https://euw1.api.riotgames.com";
@@ -12,6 +13,13 @@ export class RiotApiError extends Error {
 
 const MAX_RETRIES = 3;
 
+export const RIOT_RATE_LIMITS = [
+  { limit: 18, ms: 1000 },
+  { limit: 95, ms: 120_000 },
+];
+
+const limiter = new RateLimiter(RIOT_RATE_LIMITS);
+
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -21,6 +29,7 @@ async function riotFetch<T>(
   schema: z.ZodType<T>,
   attempt = 0,
 ): Promise<T> {
+  await limiter.acquire();
   const response = await fetch(url, {
     headers: { "X-Riot-Token": env.RIOT_API_KEY },
   });
@@ -166,8 +175,23 @@ export function getAccountByRiotId(gameName: string, tagLine: string) {
   return riotFetch(url, accountSchema);
 }
 
-export function getMatchIds(puuid: string, queueId: number, count = 20) {
-  const url = `${REGIONAL}/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=${queueId}&count=${count}`;
+export type MatchIdsPage = { start?: number; startTime?: Date };
+
+export function getMatchIds(
+  puuid: string,
+  queueId: number,
+  count = 20,
+  page: MatchIdsPage = {},
+) {
+  const params = new URLSearchParams({
+    queue: String(queueId),
+    count: String(count),
+    start: String(page.start ?? 0),
+  });
+  if (page.startTime) {
+    params.set("startTime", String(Math.floor(page.startTime.getTime() / 1000)));
+  }
+  const url = `${REGIONAL}/lol/match/v5/matches/by-puuid/${puuid}/ids?${params}`;
   return riotFetch(url, z.array(z.string()));
 }
 

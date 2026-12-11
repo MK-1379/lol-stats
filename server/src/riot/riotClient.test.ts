@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getSummoner, getTopMasteries, RiotApiError } from "./riotClient.js";
+import { getMatchIds, getSummoner, getTopMasteries, RiotApiError } from "./riotClient.js";
 
 const fetchMock = vi.fn();
 
@@ -83,5 +83,21 @@ describe("riotClient", () => {
     expect(url).toBe(
       "https://euw1.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/puuid-test/top?count=3",
     );
+  });
+
+  it("pide los ids de partidas por páginas y desde una fecha", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(["EUW1_1"]));
+
+    await getMatchIds("puuid-test", 420, 100, {
+      start: 200,
+      startTime: new Date("2026-01-08T00:00:00Z"),
+    });
+
+    const [url] = fetchMock.mock.calls[0];
+    const params = new URL(url).searchParams;
+    expect(params.get("queue")).toBe("420");
+    expect(params.get("count")).toBe("100");
+    expect(params.get("start")).toBe("200");
+    expect(params.get("startTime")).toBe("1767830400");
   });
 });

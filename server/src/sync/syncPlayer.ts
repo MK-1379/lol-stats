@@ -46,51 +46,59 @@ export async function syncPlayer(gameName: string, tagLine: string, count = 20) 
     matchIds.push(...(await getMatchIds(account.puuid, queue.queueId, count)));
   }
 
-  const existing = await prisma.match.findMany({
-    where: { matchId: { in: matchIds } },
-    select: { matchId: true },
-  });
-  const existingIds = new Set(existing.map((match) => match.matchId));
-  const newIds = matchIds.filter((id) => !existingIds.has(id));
+  const newIds = await findNewMatchIds(matchIds);
   let saved = 0;
 
   for (const matchId of newIds) {
-    const match = await getMatch(matchId);
-    if (match.info.gameDuration < MIN_GAME_SECONDS) continue;
-
-    const me = match.info.participants.find((p) => p.puuid === account.puuid);
-    if (!me) continue;
-
-    await prisma.match.create({
-      data: {
-        matchId: match.metadata.matchId,
-        queueId: match.info.queueId,
-        gameCreation: new Date(match.info.gameCreation),
-        gameDuration: match.info.gameDuration,
-        participants: {
-          create: {
-            puuid: account.puuid,
-            championId: me.championId,
-            teamPosition: me.teamPosition,
-            win: me.win,
-            kills: me.kills,
-            deaths: me.deaths,
-            assists: me.assists,
-            cs: me.totalMinionsKilled + me.neutralMinionsKilled,
-            visionScore: me.visionScore,
-          },
-        },
-        scoreboard: {
-          createMany: { data: toScoreboardEntries(match) },
-        },
-      },
-    });
-    saved++;
+    if (await saveOwnMatch(matchId, account.puuid)) saved++;
   }
 
   const masteries = await syncMasteries(account.puuid);
 
   return { newMatches: saved, ranks: rankedEntries, masteries };
+}
+
+export async function findNewMatchIds(matchIds: string[]) {
+  const existing = await prisma.match.findMany({
+    where: { matchId: { in: matchIds } },
+    select: { matchId: true },
+  });
+  const existingIds = new Set(existing.map((match) => match.matchId));
+  return [...new Set(matchIds)].filter((id) => !existingIds.has(id));
+}
+
+export async function saveOwnMatch(matchId: string, puuid: string) {
+  const match = await getMatch(matchId);
+  if (match.info.gameDuration < MIN_GAME_SECONDS) return false;
+
+  const me = match.info.participants.find((p) => p.puuid === puuid);
+  if (!me) return false;
+
+  await prisma.match.create({
+    data: {
+      matchId: match.metadata.matchId,
+      queueId: match.info.queueId,
+      gameCreation: new Date(match.info.gameCreation),
+      gameDuration: match.info.gameDuration,
+      participants: {
+        create: {
+          puuid,
+          championId: me.championId,
+          teamPosition: me.teamPosition,
+          win: me.win,
+          kills: me.kills,
+          deaths: me.deaths,
+          assists: me.assists,
+          cs: me.totalMinionsKilled + me.neutralMinionsKilled,
+          visionScore: me.visionScore,
+        },
+      },
+      scoreboard: {
+        createMany: { data: toScoreboardEntries(match) },
+      },
+    },
+  });
+  return true;
 }
 
 async function syncMasteries(puuid: string) {
