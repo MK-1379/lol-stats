@@ -12,8 +12,8 @@ export function Panel({ title, aside, children, className = "", bodyClassName = 
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className={`panel ${className}`}>
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-panel py-2">
-        <h2 id={titleId} className="text-heading font-semibold">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 px-panel pt-3 pb-1">
+        <h2 id={titleId} className="font-display text-title font-bold tracking-wide">
           {title}
         </h2>
         {aside}

@@ -50,7 +50,7 @@ export function ProfileHeader() {
               tier={data.ranks[0]?.tier}
             />
             <div className="min-w-0 flex-1 basis-48">
-              <h1 className="text-name font-bold break-words">
+              <h1 className="text-[2rem]/[2.25rem] font-bold break-words sm:text-name">
                 {data.player.gameName}{" "}
                 <span className="font-semibold text-faint">#{data.player.tagLine}</span>
               </h1>
