@@ -10,16 +10,19 @@
   --text-meta--line-height: 1rem;
   --text-small: 0.8125rem;
   --text-small--line-height: 1.125rem;
-  --text-base: 0.875rem;
-  --text-base--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
   --text-heading: 1rem;
   --text-heading--line-height: 1.375rem;
-  --text-name: 1.5rem;
-  --text-name--line-height: 1.75rem;
-  --text-stat: 1.75rem;
-  --text-stat--line-height: 2rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.5rem;
+  --text-name: 2.25rem;
+  --text-name--line-height: 2.5rem;
+  --text-stat: 2.25rem;
+  --text-stat--line-height: 2.5rem;
 
-  --radius-ui: 4px;
+  --radius-ui: 6px;
+  --radius-surface: 14px;
 
   --spacing-panel: 1rem;
   --spacing-gap: 0.75rem;
@@ -85,6 +88,11 @@
       background-position: 0% 0;
     }
   }
+  @keyframes breathe {
+    to {
+      transform: translate3d(3%, 4%, 0) scale(1.08);
+    }
+  }
   @keyframes shimmer {
     from {
       transform: translateX(-100%);
@@ -99,6 +107,8 @@
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-panel-2: var(--panel-2);
+  --color-surface: var(--surface);
+  --color-glow: var(--glow);
   --color-line: var(--line);
   --color-control: var(--control);
   --color-ink: var(--ink);
@@ -121,12 +131,14 @@
   --bg: #0e0a19;
   --panel: #161026;
   --panel-2: #1f1833;
+  --surface: rgb(27 19 48 / 0.72);
   --line: #2e2648;
   --control: #6f6592;
   --ink: #ede9f7;
   --muted: #a69dc2;
   --faint: #8f86ad;
   --brand: #a78bfa;
+  --glow: #c4b5fd;
   --gold: #e2b65c;
   --ok: #4ade80;
   --win: #4a9bf5;
@@ -151,12 +163,36 @@
 html {
   scrollbar-gutter: stable;
   scroll-padding-top: 4.5rem;
+  scrollbar-color: #3b2d63 var(--bg);
 }
 
 body {
   background-color: var(--bg);
   color: var(--ink);
   font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55vw 50vh at 12% 0%, rgb(124 58 237 / 0.3), transparent 70%),
+    radial-gradient(45vw 40vh at 95% 100%, rgb(74 155 245 / 0.08), transparent 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: breathe 14s ease-in-out infinite alternate;
+  }
+}
+
+::selection {
+  background-color: #7c3aed;
+  color: #fff;
 }
 
 @utility focus-ring {
@@ -172,7 +208,33 @@ body {
 }
 
 @utility panel {
-  @apply rounded-ui border border-line bg-panel;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-surface);
+  background-color: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 48px -28px rgb(0 0 0 / 0.9);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      320px circle at var(--spot-x, 50%) var(--spot-y, -320px),
+      rgb(167 139 250 / 0.12),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-quint);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
 }
 
 @utility btn {

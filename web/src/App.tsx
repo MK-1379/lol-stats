@@ -1,10 +1,13 @@
 import { Navigate, Route, Routes } from "react-router";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
+import { useSpotlight } from "./hooks/useSpotlight";
 import { ChampionBuildPage } from "./pages/ChampionBuildPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
 function App() {
+  useSpotlight(".panel");
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
