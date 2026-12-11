@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import type { MatchItem } from "../api/types";
 import {
   csPerMinute,
@@ -9,6 +9,7 @@ import {
   kdaTone,
 } from "../utils/format";
 import { performanceScore, scoreTone } from "../utils/score";
+import { formatPlayTime, formatSessionStart, groupSessions, type Session } from "../utils/sessions";
 import { ChampionBuildLink } from "./ChampionBuildLink";
 import { ChampionIcon } from "./ChampionIcon";
 import { LoadoutStrip } from "./PlayerLoadout";
@@ -39,6 +40,7 @@ export function MatchList({ matches }: { matches: MatchItem[] }) {
     null,
   )?.matchId;
   const wins = byPosition.filter((match) => match.win).length;
+  const sessions = groupSessions(matches);
 
   function changeResult(next: ResultFilter) {
     setResult(next);
@@ -105,14 +107,21 @@ export function MatchList({ matches }: { matches: MatchItem[] }) {
             className="space-y-1.5 p-2"
             aria-label="Partidas, de la más reciente a la más antigua"
           >
-            {shown.map((match, index) => (
-              <MatchRow
-                key={match.matchId}
-                match={match}
-                isBest={match.matchId === bestId}
-                order={index % PAGE_SIZE}
-              />
-            ))}
+            {shown.map((match, index) => {
+              const session = sessions.get(match.matchId);
+              const previous = shown[index - 1];
+              const startsSession = session && sessions.get(previous?.matchId ?? "") !== session;
+              return (
+                <Fragment key={match.matchId}>
+                  {startsSession && <SessionHeader session={session} />}
+                  <MatchRow
+                    match={match}
+                    isBest={match.matchId === bestId}
+                    order={index % PAGE_SIZE}
+                  />
+                </Fragment>
+              );
+            })}
           </ol>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-panel py-2">
             <p className="text-meta text-muted tabular-nums">
@@ -130,6 +139,20 @@ export function MatchList({ matches }: { matches: MatchItem[] }) {
         </>
       )}
     </Panel>
+  );
+}
+
+function SessionHeader({ session }: { session: Session }) {
+  const losses = session.games - session.wins;
+  return (
+    <li role="none" className="flex flex-wrap items-baseline gap-x-2 px-1 pt-2 first:pt-0">
+      <h3 className="text-small font-semibold">{formatSessionStart(session.startedAt)}</h3>
+      <p className="text-meta text-muted tabular-nums">
+        {session.games} {session.games === 1 ? "partida" : "partidas"} ·{" "}
+        <span className="text-win">{session.wins} V</span>{" "}
+        <span className="text-loss">{losses} D</span> · {formatPlayTime(session.playSeconds)}
+      </p>
+    </li>
   );
 }
 

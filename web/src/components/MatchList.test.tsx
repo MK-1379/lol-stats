@@ -150,4 +150,19 @@ describe("MatchList", () => {
       "true",
     );
   });
+
+  it("separa el historial en sesiones con partidas, victorias y tiempo jugado", () => {
+    renderList([
+      makeMatch({ matchId: "EUW1_c", playedAt: "2026-12-11T19:10:00Z", win: false }),
+      makeMatch({ matchId: "EUW1_b", playedAt: "2026-12-11T18:35:00Z" }),
+      makeMatch({ matchId: "EUW1_a", playedAt: "2026-12-11T18:00:00Z", durationSeconds: 1440 }),
+      makeMatch({ matchId: "EUW1_z", playedAt: "2026-12-09T20:00:00Z" }),
+    ]);
+
+    const headers = screen.getAllByRole("heading", { level: 3 });
+
+    expect(headers).toHaveLength(2);
+    expect(screen.getByText(/3 partidas/)).toHaveTextContent("3 partidas · 2 V 1 D · 1 h 24 min");
+    expect(screen.getByText(/1 partida ·/)).toBeInTheDocument();
+  });
 });
