@@ -2,11 +2,13 @@ import type { QueueFilter } from "../config/queues.js";
 import { HttpError } from "../middlewares/errorHandler.js";
 import * as matchRepository from "../repositories/matchRepository.js";
 import * as playerRepository from "../repositories/playerRepository.js";
+import { buildCoachInsights } from "./coachInsights.js";
 
 export interface ScoreboardLine {
   puuid: string;
   teamId: number;
   teamPosition: string;
+  championName: string;
   kills: number;
   deaths: number;
   assists: number;
@@ -28,7 +30,11 @@ export interface MatchMetrics {
   matchId: string;
   win: boolean;
   position: string;
+  championName: string;
+  opponentChampionName: string | null;
+  kills: number;
   deaths: number;
+  assists: number;
   csPerMinute: number;
   visionPerMinute: number;
   killParticipation: number;
@@ -133,7 +139,11 @@ export function buildMatchMetrics(match: CoachMatchInput): MatchMetrics | null {
     matchId: match.matchId,
     win: match.win,
     position: me.teamPosition,
+    championName: me.championName,
+    opponentChampionName: opponent?.championName ?? null,
+    kills: me.kills,
     deaths: me.deaths,
+    assists: me.assists,
     csPerMinute: me.cs / minutes,
     visionPerMinute: me.visionScore / minutes,
     killParticipation: teamKills === 0 ? 0 : (me.kills + me.assists) / teamKills,
@@ -220,6 +230,7 @@ export function buildCoachReport(position: string, games: MatchMetrics[]) {
     tips,
     strengths,
     weeklyGoal: buildWeeklyGoal(position, games),
+    insights: buildCoachInsights(games),
   };
 }
 
@@ -272,8 +283,11 @@ export async function getCoachReport(last: number, queue: QueueFilter) {
         matchId: row.matchId,
         win: row.win,
         durationSeconds: row.match.gameDuration,
-        puuid: player.puuid,
-        scoreboard: row.match.scoreboard,
+        puuid: row.puuid,
+        scoreboard: row.match.scoreboard.map((entry) => ({
+          ...entry,
+          championName: entry.champion.name,
+        })),
       }),
     )
     .filter((game): game is MatchMetrics => game !== null);

@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import { env } from "./config/env.js";
+import { refreshCoachSummaries } from "./services/coachSummaryService.js";
 import { syncChampions } from "./sync/syncChampions.js";
 import { syncPlayer } from "./sync/syncPlayer.js";
 import { fillMissingLoadouts, syncScoreboards } from "./sync/scoreboard.js";
@@ -56,13 +57,37 @@ async function runHighEloSync() {
   }
 }
 
+let coachRunning = false;
+
+async function runCoachSummaries() {
+  if (coachRunning) {
+    return;
+  }
+  coachRunning = true;
+  try {
+    const result = await refreshCoachSummaries();
+    if (result.generated > 0 || result.failed > 0) {
+      console.log(
+        `[worker] Resúmenes del coach: ${result.generated} nuevos, ${result.failed} con error`,
+      );
+    }
+  } catch (error) {
+    console.error("[worker] Error generando los resúmenes del coach:", error);
+  } finally {
+    coachRunning = false;
+  }
+}
+
 console.log("Worker iniciado");
 
 await runChampionSync();
 await runPlayerSync();
+void runCoachSummaries();
 
 cron.schedule("*/30 * * * *", runPlayerSync);
 
 cron.schedule("15 * * * *", runHighEloSync);
+
+cron.schedule("5,35 * * * *", runCoachSummaries);
 
 cron.schedule("0 4 * * *", runChampionSync);

@@ -1,7 +1,8 @@
 import * as llmClient from "../ai/llmClient.js";
 import { env } from "../config/env.js";
-import type { QueueFilter } from "../config/queues.js";
+import { QUEUE_FILTERS, type QueueFilter } from "../config/queues.js";
 import { HttpError } from "../middlewares/errorHandler.js";
+import * as coachSummaryRepository from "../repositories/coachSummaryRepository.js";
 import { getCoachReport } from "./coachService.js";
 
 type CoachReport = Awaited<ReturnType<typeof getCoachReport>>;
@@ -15,11 +16,16 @@ type CoachSummary = {
 export const SYSTEM_INSTRUCTION = [
   "Eres un entrenador de League of Legends. Hablas en español de España, de tú, con un tono directo y motivador.",
   "Recibes en JSON un informe con las estadísticas de un jugador, ya calculadas por su aplicación.",
-  "Escribe tres párrafos cortos, con 120 palabras como máximo en total:",
-  "1) cómo está jugando en general y qué hace bien;",
+  "Escribe cuatro párrafos cortos, con 180 palabras como máximo en total:",
+  "1) cómo está jugando en general y qué hace bien, nombrando los campeones que mejor le funcionan;",
   "2) en qué debe centrarse y por qué, usando la diferencia entre victorias y derrotas;",
-  "3) el objetivo de la semana explicado como un reto concreto.",
-  "Usa solo los datos del informe y no inventes cifras ni campeones.",
+  "3) cómo va su tendencia reciente y, si los hay, contra qué rivales sufre más, con un consejo concreto para ese enfrentamiento;",
+  "4) el objetivo de la semana explicado como un reto concreto.",
+  "Relaciona los datos entre sí (por ejemplo, un campeón con menos victorias o una métrica que empeora en las últimas partidas) en vez de repetirlos uno a uno.",
+  "Si un dato sale de menos de 3 partidas, no saques conclusiones fuertes.",
+  "Si la tendencia o los rivales difíciles vienen vacíos, sáltate esa parte sin mencionarla.",
+  "No inventes cifras. Solo puedes nombrar los campeones que aparecen en el informe.",
+  "Puedes usar tu conocimiento general del juego para los consejos contra un campeón rival.",
   "Copia las cifras tal y como vienen en el informe, con sus unidades.",
   "No hables de rachas: el informe no dice nada sobre victorias seguidas.",
   "Escribe texto plano: sin markdown, sin listas y sin emojis.",
@@ -27,13 +33,13 @@ export const SYSTEM_INSTRUCTION = [
 
 const CACHE_TIME_ZONE = "Europe/Madrid";
 
-const cache = new Map<QueueFilter, { day: string; summary: CoachSummary }>();
-const pending = new Map<QueueFilter, Promise<CoachSummary>>();
-
-export function clearCoachSummaryCache() {
-  cache.clear();
-  pending.clear();
-}
+const POSITION_LABELS: Record<string, string> = {
+  TOP: "top",
+  JUNGLE: "jungla",
+  MIDDLE: "mid",
+  BOTTOM: "ADC",
+  UTILITY: "support",
+};
 
 export function todayKey(now = new Date()) {
   return now.toLocaleDateString("sv-SE", { timeZone: CACHE_TIME_ZONE });
@@ -49,9 +55,29 @@ function formatForPrompt(metric: string, value: number | null) {
   return String(Math.round(value * 10) / 10).replace(".", ",");
 }
 
+function formatTrend(trend: CoachReport["insights"]["trend"]) {
+  if (!trend) {
+    return null;
+  }
+  return {
+    ultimasPartidas: trend.recentGames,
+    partidasAnteriores: trend.previousGames,
+    porcentajeVictorias: {
+      ultimas: `${trend.winrate.recent} %`,
+      anteriores: `${trend.winrate.previous} %`,
+    },
+    metricas: trend.metrics.map((item) => ({
+      metrica: item.label,
+      ultimas: formatForPrompt(item.metric, item.recent),
+      anteriores: formatForPrompt(item.metric, item.previous),
+    })),
+  };
+}
+
 export function buildCoachPrompt(report: CoachReport) {
+  const { champions, trend, toughMatchups } = report.insights;
   const readable = {
-    posicion: report.position,
+    posicion: POSITION_LABELS[report.position] ?? report.position,
     partidasAnalizadas: report.gamesAnalyzed,
     porcentajeVictorias: `${report.winrate} %`,
     aMejorar: report.tips.map((tip) => ({
@@ -72,48 +98,80 @@ export function buildCoachPrompt(report: CoachReport) {
       deCuantas: report.weeklyGoal.outOf,
       cumplidasAhora: report.weeklyGoal.currentHits,
     },
+    campeones: champions.map((champion) => ({
+      campeon: champion.champion,
+      partidas: champion.games,
+      porcentajeVictorias: `${champion.winrate} %`,
+      kda: formatForPrompt("kda", champion.kda),
+    })),
+    tendencia: formatTrend(trend),
+    rivalesDificiles: toughMatchups.map((matchup) => ({
+      campeonRival: matchup.champion,
+      partidas: matchup.games,
+      derrotas: matchup.losses,
+    })),
   };
   return `Informe del jugador:\n${JSON.stringify(readable, null, 2)}`;
 }
 
-async function generateSummary(queue: QueueFilter): Promise<CoachSummary> {
-  const report = await getCoachReport(20, queue);
-
+async function generateSummary(queue: QueueFilter) {
   try {
+    const report = await getCoachReport(20, queue);
     const text = await llmClient.generateText(SYSTEM_INSTRUCTION, buildCoachPrompt(report));
     if (!text) {
       throw new Error("Respuesta vacía");
     }
-    return { text, generatedAt: new Date().toISOString(), model: env.AI_MODEL };
+    return text;
   } catch (error) {
-    console.error("[coach] La IA falló:", error);
-    throw new HttpError(502, "El resumen con IA no está disponible ahora mismo");
+    if (error instanceof HttpError && error.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }
 
-export async function getCoachSummary(queue: QueueFilter) {
+export async function refreshCoachSummaries() {
+  const result = { generated: 0, skipped: 0, failed: 0 };
+  if (!llmClient.isLlmConfigured()) {
+    return result;
+  }
+
+  const day = todayKey();
+  for (const queue of QUEUE_FILTERS) {
+    const saved = await coachSummaryRepository.findCoachSummary(queue);
+    if (saved?.day === day && saved.model === env.AI_MODEL) {
+      result.skipped++;
+      continue;
+    }
+
+    try {
+      const text = await generateSummary(queue);
+      if (text === null) {
+        result.skipped++;
+        continue;
+      }
+      await coachSummaryRepository.saveCoachSummary(queue, day, text, env.AI_MODEL);
+      result.generated++;
+    } catch (error) {
+      console.error(`[coach] La IA falló para la cola ${queue}:`, error);
+      result.failed++;
+    }
+  }
+  return result;
+}
+
+export async function getCoachSummary(queue: QueueFilter): Promise<CoachSummary> {
   if (!llmClient.isLlmConfigured()) {
     throw new HttpError(503, "El resumen con IA no está configurado");
   }
 
-  const day = todayKey();
-  const cached = cache.get(queue);
-  if (cached?.day === day) {
-    return cached.summary;
+  const saved = await coachSummaryRepository.findCoachSummary(queue);
+  if (!saved) {
+    throw new HttpError(
+      404,
+      "El coach está escribiendo tu primer resumen. Vuelve dentro de unos minutos.",
+    );
   }
 
-  let request = pending.get(queue);
-  if (!request) {
-    request = generateSummary(queue)
-      .then((summary) => {
-        cache.set(queue, { day, summary });
-        return summary;
-      })
-      .finally(() => {
-        pending.delete(queue);
-      });
-    pending.set(queue, request);
-  }
-
-  return request;
+  return { text: saved.text, generatedAt: saved.generatedAt.toISOString(), model: saved.model };
 }

@@ -170,3 +170,11 @@ model PlayerRankCache {
   flexLp    Int?
   checkedAt DateTime
 }
+
+model CoachSummary {
+  queue       String   @id @db.VarChar(10)
+  day         String   @db.VarChar(10)
+  text        String   @db.Text
+  model       String
+  generatedAt DateTime @default(now())
+}
