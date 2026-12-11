@@ -6,6 +6,7 @@ import * as coachService from "../services/coachService.js";
 import * as coachSummaryService from "../services/coachSummaryService.js";
 import * as matchupService from "../services/matchupService.js";
 import * as metaService from "../services/metaService.js";
+import * as playstyleService from "../services/playstyleService.js";
 import * as statsService from "../services/statsService.js";
 import * as timelineService from "../services/timelineService.js";
 
@@ -107,6 +108,11 @@ export async function getChampionMatchups(req: Request, res: Response) {
   const { championKey } = buildParamsSchema.parse(req.params);
   const { position } = buildQuerySchema.parse(req.query);
   res.json(await matchupService.getChampionMatchups(championKey, position));
+}
+
+export async function getPlaystyle(req: Request, res: Response) {
+  const { queue } = queueQuerySchema.parse(req.query);
+  res.json(await playstyleService.getPlaystyle(queue));
 }
 
 export async function getMeta(req: Request, res: Response) {

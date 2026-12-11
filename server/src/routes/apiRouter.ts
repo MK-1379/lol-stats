@@ -19,5 +19,6 @@ apiRouter.get("/champions/:championKey/matchups", statsController.getChampionMat
 apiRouter.get("/masteries", statsController.getMasteries);
 apiRouter.get("/rank-history", statsController.getRankHistory);
 apiRouter.get("/trends", statsController.getTrends);
+apiRouter.get("/playstyle", statsController.getPlaystyle);
 apiRouter.get("/coach", statsController.getCoach);
 apiRouter.get("/coach/summary", statsController.getCoachSummary);
