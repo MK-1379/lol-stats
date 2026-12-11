@@ -4,6 +4,8 @@ import { getMatch, getMatchTimeline } from "../riot/riotClient.js";
 
 export type BuildSource = "own" | "highElo";
 
+export const OWN_BUILD_DAYS = 14;
+
 export async function saveBuildMatch(matchId: string, source: BuildSource) {
   const match = await getMatch(matchId);
   const timeline = await getMatchTimeline(matchId);
@@ -22,9 +24,11 @@ export async function saveBuildMatch(matchId: string, source: BuildSource) {
   });
 }
 
-export async function syncOwnBuilds() {
+export async function syncOwnBuilds(now = new Date()) {
+  const since = new Date(now.getTime() - OWN_BUILD_DAYS * 24 * 60 * 60 * 1000);
   const [ownMatches, savedMatches] = await Promise.all([
     prisma.match.findMany({
+      where: { gameCreation: { gte: since } },
       select: { matchId: true },
       orderBy: { gameCreation: "desc" },
     }),
