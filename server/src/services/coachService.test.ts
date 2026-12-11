@@ -13,6 +13,7 @@ function line(overrides: Partial<ScoreboardLine>): ScoreboardLine {
     puuid: "other",
     teamId: 100,
     teamPosition: "MIDDLE",
+    championName: "Ahri",
     kills: 0,
     deaths: 0,
     assists: 0,
@@ -29,7 +30,11 @@ function game(overrides: Partial<MatchMetrics>): MatchMetrics {
     matchId: "EUW1_1",
     win: true,
     position: "MIDDLE",
+    championName: "Ahri",
+    opponentChampionName: "Syndra",
+    kills: 5,
     deaths: 3,
+    assists: 7,
     csPerMinute: 8,
     visionPerMinute: 0.8,
     killParticipation: 0.6,
@@ -43,7 +48,7 @@ describe("buildMatchMetrics", () => {
   const scoreboard = [
     line({ puuid: "me", kills: 4, assists: 6, cs: 200, visionScore: 15, goldEarned: 10000 }),
     line({ puuid: "ally", teamPosition: "TOP", kills: 6 }),
-    line({ puuid: "rival", teamId: 200, cs: 230, goldEarned: 11000 }),
+    line({ puuid: "rival", teamId: 200, championName: "Zed", cs: 230, goldEarned: 11000 }),
   ];
 
   it("calcula las métricas por minuto y la comparación con el rival de línea", () => {
@@ -57,6 +62,8 @@ describe("buildMatchMetrics", () => {
 
     expect(metrics).toMatchObject({
       position: "MIDDLE",
+      championName: "Ahri",
+      opponentChampionName: "Zed",
       csPerMinute: 8,
       visionPerMinute: 0.6,
       killParticipation: 1,

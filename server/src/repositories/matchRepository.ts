@@ -86,6 +86,6 @@ export function findCoachMatches(last: number, queue: QueueFilter) {
     where: byQueue(queue),
     orderBy: { match: { gameCreation: "desc" } },
     take: last,
-    include: { match: { include: { scoreboard: true } } },
+    include: { match: { include: { scoreboard: { include: { champion: true } } } } },
   });
 }
