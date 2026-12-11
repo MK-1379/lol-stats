@@ -110,3 +110,14 @@ export function findChampionMatchups(championId: number, position?: string) {
     },
   });
 }
+
+export function findTimeline(matchId: string) {
+  return prisma.matchTimeline.findUnique({ where: { matchId } });
+}
+
+export function findTeamId(matchId: string, puuid: string) {
+  return prisma.scoreboardEntry.findUnique({
+    where: { matchId_puuid: { matchId, puuid } },
+    select: { teamId: true },
+  });
+}

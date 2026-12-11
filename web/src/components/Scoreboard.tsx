@@ -5,6 +5,7 @@ import { csPerMinute, formatPosition, kdaTone, opggUrl } from "../utils/format";
 import { performanceScore, scoreTone } from "../utils/score";
 import { ChampionBuildLink } from "./ChampionBuildLink";
 import { ChampionIcon } from "./ChampionIcon";
+import { GoldChart } from "./charts/GoldChart";
 import { ItemSlots, SpellsAndRunes } from "./PlayerLoadout";
 import { PlayerRank } from "./PlayerRank";
 import { StateMessage } from "./ui/StateMessage";
@@ -48,6 +49,7 @@ export function Scoreboard({ matchId, durationSeconds }: ScoreboardProps) {
           durationSeconds={durationSeconds}
         />
       ))}
+      <GoldChart matchId={matchId} />
     </div>
   );
 }

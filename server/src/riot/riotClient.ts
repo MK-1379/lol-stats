@@ -118,6 +118,8 @@ const timelineSchema = z.object({
   info: z.object({
     frames: z.array(
       z.object({
+        timestamp: z.number().optional(),
+        participantFrames: z.record(z.string(), z.object({ totalGold: z.number() })).optional(),
         events: z.array(
           z.object({
             type: z.string(),
@@ -127,6 +129,9 @@ const timelineSchema = z.object({
             beforeId: z.number().optional(),
             skillSlot: z.number().optional(),
             levelUpType: z.string().optional(),
+            killerTeamId: z.number().optional(),
+            monsterType: z.string().optional(),
+            monsterSubType: z.string().optional(),
           }),
         ),
       }),

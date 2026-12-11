@@ -12,6 +12,7 @@ apiRouter.get("/champion-list", statsController.getChampionList);
 apiRouter.get("/summary", statsController.getSummary);
 apiRouter.get("/matches", statsController.getMatches);
 apiRouter.get("/matches/:matchId/scoreboard", statsController.getScoreboard);
+apiRouter.get("/matches/:matchId/timeline", statsController.getMatchTimeline);
 apiRouter.get("/champions", statsController.getChampions);
 apiRouter.get("/champions/:championKey/build", statsController.getChampionBuild);
 apiRouter.get("/champions/:championKey/matchups", statsController.getChampionMatchups);

@@ -7,6 +7,7 @@ import * as coachSummaryService from "../services/coachSummaryService.js";
 import * as matchupService from "../services/matchupService.js";
 import * as metaService from "../services/metaService.js";
 import * as statsService from "../services/statsService.js";
+import * as timelineService from "../services/timelineService.js";
 
 const queueSchema = z.enum(QUEUE_FILTERS).default("all");
 
@@ -60,6 +61,11 @@ export async function getMatches(req: Request, res: Response) {
 export async function getScoreboard(req: Request, res: Response) {
   const { matchId } = matchParamsSchema.parse(req.params);
   res.json(await statsService.getScoreboard(matchId));
+}
+
+export async function getMatchTimeline(req: Request, res: Response) {
+  const { matchId } = matchParamsSchema.parse(req.params);
+  res.json(await timelineService.getGoldTimeline(matchId));
 }
 
 export async function getChampions(req: Request, res: Response) {
