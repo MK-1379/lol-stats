@@ -39,8 +39,17 @@ model Match {
 
   participants MatchParticipant[]
   scoreboard   ScoreboardEntry[]
+  timeline     MatchTimeline?
 
   @@index([gameCreation])
+}
+
+model MatchTimeline {
+  matchId    String @id @db.VarChar(30)
+  gold       Json
+  objectives Json
+
+  match Match @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
 }
 
 model MatchParticipant {

@@ -131,9 +131,11 @@ describe("MatchList", () => {
         },
       ],
     };
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(JSON.stringify(scoreboard), { status: 200 }));
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/timeline")
+        ? new Response("null", { status: 200 })
+        : new Response(JSON.stringify(scoreboard), { status: 200 }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     renderList([matches[0]]);
 

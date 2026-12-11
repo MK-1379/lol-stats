@@ -7,8 +7,10 @@ import { fillMissingLoadouts, syncScoreboards } from "./sync/scoreboard.js";
 import { syncOwnBuilds } from "./sync/syncBuilds.js";
 import { syncHighEloBuilds } from "./sync/syncHighElo.js";
 import { syncScoreboardRanks } from "./sync/syncRanks.js";
+import { syncTimelines } from "./sync/syncTimelines.js";
 
 const LOADOUT_BACKFILL_PER_RUN = 20;
+const TIMELINES_PER_RUN = 20;
 
 async function runChampionSync() {
   try {
@@ -32,6 +34,10 @@ async function runPlayerSync() {
     const loadouts = await fillMissingLoadouts(LOADOUT_BACKFILL_PER_RUN);
     if (loadouts.filled > 0) {
       console.log(`[worker] Objetos y runas completados: ${loadouts.filled} partidas`);
+    }
+    const timelines = await syncTimelines(TIMELINES_PER_RUN);
+    if (timelines.filled > 0) {
+      console.log(`[worker] Gráficas de oro guardadas: ${timelines.filled}`);
     }
     const builds = await syncOwnBuilds();
     if (builds.filled > 0) {

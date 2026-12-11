@@ -14,6 +14,8 @@ vi.mock("../repositories/matchRepository.js", () => ({
   findOwnLoadouts: vi.fn(),
   findCoachMatches: vi.fn(),
   findChampionMatchups: vi.fn(),
+  findTimeline: vi.fn(),
+  findTeamId: vi.fn(),
 }));
 
 vi.mock("../repositories/playerRepository.js", () => ({
@@ -556,5 +558,40 @@ describe("API REST", () => {
     const response = await request(app).get("/api/champions/Noexiste/matchups");
 
     expect(response.status).toBe(404);
+  });
+
+  it("GET /api/matches/:id/timeline devuelve null si aún no se ha descargado", async () => {
+    vi.mocked(matchRepository.findTimeline).mockResolvedValue(null);
+    vi.mocked(playerRepository.findPlayer).mockResolvedValue(null);
+
+    const response = await request(app).get("/api/matches/EUW1_123/timeline");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+  });
+
+  it("GET /api/matches/:id/timeline da la ventaja de oro desde tu equipo", async () => {
+    vi.mocked(matchRepository.findTimeline).mockResolvedValue({
+      matchId: "EUW1_123",
+      gold: [{ minute: 10, blueLead: 2000 }],
+      objectives: [{ minute: 9, type: "DRAGON", teamId: 200 }],
+    });
+    vi.mocked(playerRepository.findPlayer).mockResolvedValue({ puuid: "me" } as never);
+    vi.mocked(matchRepository.findTeamId).mockResolvedValue({ teamId: 200 });
+
+    const response = await request(app).get("/api/matches/EUW1_123/timeline");
+
+    expect(matchRepository.findTeamId).toHaveBeenCalledWith("EUW1_123", "me");
+    expect(response.body).toEqual({
+      gold: [{ minute: 10, lead: -2000 }],
+      objectives: [{ minute: 9, type: "DRAGON", mine: true }],
+    });
+  });
+
+  it("GET /api/matches/:id/timeline rechaza ids con formato raro con 400", async () => {
+    const response = await request(app).get("/api/matches/hola/timeline");
+
+    expect(response.status).toBe(400);
+    expect(matchRepository.findTimeline).not.toHaveBeenCalled();
   });
 });

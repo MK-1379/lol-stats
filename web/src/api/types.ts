@@ -244,6 +244,13 @@ export type ChampionMatchups = {
   matchups: Matchup[];
 };
 
+export type ObjectiveType = "DRAGON" | "ELDER_DRAGON" | "HERALD" | "BARON" | "ATAKHAN";
+
+export type GoldTimeline = {
+  gold: { minute: number; lead: number }[];
+  objectives: { minute: number; type: ObjectiveType; mine: boolean }[];
+};
+
 export type AppMeta = {
   region: string;
   patch: string | null;
