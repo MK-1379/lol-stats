@@ -89,3 +89,24 @@ export function findCoachMatches(last: number, queue: QueueFilter) {
     include: { match: { include: { scoreboard: { include: { champion: true } } } } },
   });
 }
+
+export function findChampionMatchups(championId: number, position?: string) {
+  return prisma.matchParticipant.findMany({
+    where: {
+      championId,
+      ...(position ? { teamPosition: position } : {}),
+      ...byQueue("all"),
+    },
+    select: {
+      puuid: true,
+      win: true,
+      match: {
+        select: {
+          scoreboard: {
+            select: { puuid: true, teamId: true, teamPosition: true, championId: true },
+          },
+        },
+      },
+    },
+  });
+}

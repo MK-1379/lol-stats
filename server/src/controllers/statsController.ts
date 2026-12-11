@@ -4,6 +4,7 @@ import { QUEUE_FILTERS } from "../config/queues.js";
 import * as buildService from "../services/buildService.js";
 import * as coachService from "../services/coachService.js";
 import * as coachSummaryService from "../services/coachSummaryService.js";
+import * as matchupService from "../services/matchupService.js";
 import * as metaService from "../services/metaService.js";
 import * as statsService from "../services/statsService.js";
 
@@ -94,6 +95,12 @@ export async function getChampionBuild(req: Request, res: Response) {
   const { championKey } = buildParamsSchema.parse(req.params);
   const { position } = buildQuerySchema.parse(req.query);
   res.json(await buildService.getChampionBuild(championKey, position));
+}
+
+export async function getChampionMatchups(req: Request, res: Response) {
+  const { championKey } = buildParamsSchema.parse(req.params);
+  const { position } = buildQuerySchema.parse(req.query);
+  res.json(await matchupService.getChampionMatchups(championKey, position));
 }
 
 export async function getMeta(req: Request, res: Response) {

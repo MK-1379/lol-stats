@@ -230,6 +230,20 @@ export type ChampionBuild = {
   skills: SkillOrder | null;
 };
 
+export type Matchup = {
+  champion: string;
+  games: number;
+  wins: number;
+  winrate: number;
+};
+
+export type ChampionMatchups = {
+  champion: { id: number; key: string; name: string };
+  position: string | null;
+  games: number;
+  matchups: Matchup[];
+};
+
 export type AppMeta = {
   region: string;
   patch: string | null;

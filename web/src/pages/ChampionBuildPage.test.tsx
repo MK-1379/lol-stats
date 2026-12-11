@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChampionBuild, GameEntry } from "../api/types";
+import type { ChampionBuild, ChampionMatchups, GameEntry } from "../api/types";
 import { ChampionBuildPage } from "./ChampionBuildPage";
 
 const entry = (id: number, name: string): GameEntry => ({ id, name, icon: "" });
@@ -66,12 +66,27 @@ const build: ChampionBuild = {
   skills: { priority: "WEQ", sequence: "WEQWWRWEWEWREEQ", games: 5, winrate: 20, pickRate: 71.4 },
 };
 
+const matchups: ChampionMatchups = {
+  champion: { id: 267, key: "Nami", name: "Nami" },
+  position: "UTILITY",
+  games: 35,
+  matchups: [
+    { champion: "Thresh", games: 20, wins: 11, winrate: 55 },
+    { champion: "Nautilus", games: 13, wins: 5, winrate: 38.5 },
+    { champion: "Lulu", games: 2, wins: 0, winrate: 0 },
+  ],
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 function renderPage(path: string, body: unknown, status = 200) {
-  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+    String(input).includes("/matchups") ? jsonResponse(matchups) : jsonResponse(body, status),
   );
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -131,12 +146,35 @@ describe("ChampionBuildPage", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /ADC/ }));
 
-    expect(fetchMock).toHaveBeenLastCalledWith("/api/champions/Nami/build?position=BOTTOM");
+    expect(fetchMock).toHaveBeenCalledWith("/api/champions/Nami/build?position=BOTTOM");
   });
 
   it("muestra el error de la API si el campeón no existe", async () => {
     renderPage("/campeon/Noexiste", { error: "Campeón no encontrado" }, 404);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Campeón no encontrado");
+  });
+
+  it("muestra tus enfrentamientos de la posición elegida con el número de partidas", async () => {
+    const fetchMock = renderPage("/campeon/Nami", build);
+
+    const panel = await screen.findByRole("region", { name: "Tus enfrentamientos" });
+
+    expect(await within(panel).findByText("Thresh")).toBeInTheDocument();
+    expect(within(panel).getByText("13 partidas")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/champions/Nami/matchups?position=UTILITY");
+  });
+
+  it("«Más difíciles» deja fuera los rivales con pocas partidas", async () => {
+    renderPage("/campeon/Nami", build);
+
+    const panel = await screen.findByRole("region", { name: "Tus enfrentamientos" });
+    await within(panel).findByText("Lulu");
+    await userEvent.click(within(panel).getByRole("button", { name: "Más difíciles" }));
+
+    const rows = within(panel).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Nautilus");
+    expect(within(panel).queryByText("Lulu")).not.toBeInTheDocument();
   });
 });
