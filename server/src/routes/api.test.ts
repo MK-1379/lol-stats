@@ -13,6 +13,7 @@ vi.mock("../repositories/matchRepository.js", () => ({
   findScoreboard: vi.fn(),
   findOwnLoadouts: vi.fn(),
   findCoachMatches: vi.fn(),
+  findChampionMatchups: vi.fn(),
 }));
 
 vi.mock("../repositories/playerRepository.js", () => ({
@@ -513,5 +514,47 @@ describe("API REST", () => {
     });
     expect(response.body.spells[0].value[0].name).toBe("Destello");
     expect(response.body.spells[0].value[1].name).toBe("#14");
+  });
+
+  it("GET /api/champions/:key/matchups cuenta tus rivales de línea", async () => {
+    vi.mocked(buildRepository.findChampionByKey).mockResolvedValue({
+      id: 267,
+      key: "Nami",
+      name: "Nami",
+    } as never);
+    vi.mocked(matchRepository.findChampionMatchups).mockResolvedValue([
+      {
+        puuid: "me",
+        win: false,
+        match: {
+          scoreboard: [
+            { puuid: "me", teamId: 100, teamPosition: "UTILITY", championId: 267 },
+            { puuid: "rival", teamId: 200, teamPosition: "UTILITY", championId: 111 },
+          ],
+        },
+      },
+    ]);
+    vi.mocked(matchRepository.findChampionsByIds).mockResolvedValue([
+      { id: 111, name: "Nautilus" },
+    ] as never);
+
+    const response = await request(app).get("/api/champions/Nami/matchups?position=UTILITY");
+
+    expect(response.status).toBe(200);
+    expect(matchRepository.findChampionMatchups).toHaveBeenCalledWith(267, "UTILITY");
+    expect(response.body).toEqual({
+      champion: { id: 267, key: "Nami", name: "Nami" },
+      position: "UTILITY",
+      games: 1,
+      matchups: [{ champion: "Nautilus", games: 1, wins: 0, winrate: 0 }],
+    });
+  });
+
+  it("GET /api/champions/:key/matchups responde 404 si el campeón no existe", async () => {
+    vi.mocked(buildRepository.findChampionByKey).mockResolvedValue(null);
+
+    const response = await request(app).get("/api/champions/Noexiste/matchups");
+
+    expect(response.status).toBe(404);
   });
 });

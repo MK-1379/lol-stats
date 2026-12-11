@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import type { ChampionBuild } from "../api/types";
 import { ItemsPanel } from "../components/build/ItemsPanel";
+import { MatchupsPanel } from "../components/build/MatchupsPanel";
 import { RunesPanel } from "../components/build/RunesPanel";
 import { SkillsPanel } from "../components/build/SkillsPanel";
 import { SpellsPanel } from "../components/build/SpellsPanel";
@@ -109,6 +110,7 @@ function BuildContent({ build }: { build: ChampionBuild }) {
           <SkillsPanel skills={build.skills} />
         </div>
       </div>
+      <MatchupsPanel championKey={build.champion.key} position={build.position} />
     </div>
   );
 }
