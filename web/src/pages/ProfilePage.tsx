@@ -1,6 +1,8 @@
+import { ActivityCalendar } from "../components/ActivityCalendar";
 import { ChampionPool } from "../components/ChampionPool";
 import { CoachPanel } from "../components/CoachPanel";
 import { ChampionsMini } from "../components/ChampionsMini";
+import { CollectionPanel } from "../components/CollectionPanel";
 import { HourChart } from "../components/charts/HourChart";
 import { KdaChart } from "../components/charts/KdaChart";
 import { RankChart } from "../components/charts/RankChart";
@@ -15,7 +17,7 @@ import { StateMessage } from "../components/ui/StateMessage";
 import { useRecentMatches } from "../hooks/useMatches";
 import { useTab } from "../hooks/useTab";
 
-const TAB_IDS = ["resumen", "campeones", "rendimiento", "coach"] as const;
+const TAB_IDS = ["resumen", "campeones", "rendimiento", "coleccion", "coach"] as const;
 type TabId = (typeof TAB_IDS)[number];
 
 export function ProfilePage() {
@@ -39,8 +41,10 @@ export function ProfilePage() {
               <KdaChart />
               <PlaystylePanel />
               <HourChart />
+              <ActivityCalendar />
             </div>
           )}
+          {tab === "coleccion" && <CollectionPanel />}
           {tab === "coach" && <CoachPanel />}
         </div>
       </main>

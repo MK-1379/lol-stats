@@ -187,3 +187,34 @@ model CoachSummary {
   model       String
   generatedAt DateTime @default(now())
 }
+
+model RiotExport {
+  id               Int      @id
+  accountCreatedAt DateTime?
+  exportedAt       DateTime
+  chromaCount      Int
+  importedAt       DateTime @default(now())
+}
+
+model OwnedChampion {
+  championId   Int      @id
+  championKey  String
+  championName String
+  acquiredAt   DateTime
+}
+
+model OwnedSkin {
+  skinId       Int      @id
+  championId   Int
+  championKey  String
+  championName String
+  num          Int
+  name         String
+  acquiredAt   DateTime
+
+  @@index([acquiredAt])
+}
+
+model ActivityDay {
+  day String @id @db.VarChar(10)
+}

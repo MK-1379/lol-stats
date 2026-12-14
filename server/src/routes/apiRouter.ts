@@ -22,3 +22,6 @@ apiRouter.get("/trends", statsController.getTrends);
 apiRouter.get("/playstyle", statsController.getPlaystyle);
 apiRouter.get("/coach", statsController.getCoach);
 apiRouter.get("/coach/summary", statsController.getCoachSummary);
+apiRouter.get("/account", statsController.getAccountHistory);
+apiRouter.get("/collection", statsController.getCollection);
+apiRouter.get("/activity", statsController.getActivity);

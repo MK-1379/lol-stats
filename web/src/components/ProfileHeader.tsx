@@ -2,9 +2,11 @@ import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ChampionStat } from "../api/types";
 import { useQueue } from "../hooks/useQueue";
+import { useAccountHistory } from "../hooks/useRiotExport";
 import { useSummary } from "../hooks/useSummary";
 import { useChampionStats, useRankHistory } from "../hooks/useStats";
 import {
+  formatMonthYear,
   formatRelative,
   profileIconFallbackUrl,
   profileIconUrl,
@@ -19,6 +21,7 @@ export function ProfileHeader() {
   const { data, isPending, isError, error } = useSummary();
   const { data: snapshots } = useRankHistory(30);
   const { data: champions } = useChampionStats();
+  const { data: account } = useAccountHistory();
   const main = mostPlayed(champions);
   const queryClient = useQueryClient();
   const isFetching = useIsFetching() > 0;
@@ -56,6 +59,9 @@ export function ProfileHeader() {
               </h1>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 text-small text-muted">
                 <span className="rounded-ui bg-panel-2 px-1.5 font-semibold text-ink">EUW</span>
+                {account?.accountCreatedAt && (
+                  <span>Jugando desde {formatMonthYear(account.accountCreatedAt)}</span>
+                )}
                 {lastSync && <span>Sincronizado {formatRelative(lastSync)}</span>}
               </p>
             </div>
