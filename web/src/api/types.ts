@@ -296,6 +296,7 @@ export type OwnedSkin = {
   num: number;
   name: string;
   acquiredAt: string;
+  chromas: { id: number; name: string }[];
 };
 
 export type Collection = {

@@ -17,10 +17,12 @@ try {
 
   await prisma.$transaction(
     async (tx) => {
+      await tx.ownedChroma.deleteMany();
       await tx.ownedSkin.deleteMany();
       await tx.ownedChampion.deleteMany();
       await tx.activityDay.deleteMany();
       await tx.ownedSkin.createMany({ data: rows.skins });
+      await tx.ownedChroma.createMany({ data: rows.chromas });
       await tx.ownedChampion.createMany({ data: rows.champions });
       await tx.activityDay.createMany({ data: rows.activityDays });
       await tx.riotExport.upsert({
@@ -33,7 +35,8 @@ try {
   );
 
   console.log(`Skins: ${rows.skins.length}`);
-  console.log(`Cromas y otros: ${rows.chromaCount}`);
+  console.log(`Cromas: ${rows.chromas.length}`);
+  console.log(`Sin identificar: ${rows.chromaCount - rows.chromas.length}`);
   console.log(`Campeones: ${rows.champions.length}`);
   console.log(`Días con LoL: ${rows.activityDays.length}`);
 } finally {

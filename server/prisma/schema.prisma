@@ -218,3 +218,12 @@ model OwnedSkin {
 model ActivityDay {
   day String @id @db.VarChar(10)
 }
+
+model OwnedChroma {
+  chromaId   Int      @id
+  skinId     Int
+  name       String
+  acquiredAt DateTime
+
+  @@index([skinId])
+}

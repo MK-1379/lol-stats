@@ -30,3 +30,8 @@ export function topChampions(skins: OwnedSkin[], limit = 3) {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"))
     .slice(0, limit);
 }
+
+export function chromaLabel(skinName: string, chromaName: string) {
+  const variant = chromaName.match(/\(([^)]+)\)\s*$/)?.[1];
+  return chromaName.startsWith(skinName) && variant ? variant : chromaName;
+}

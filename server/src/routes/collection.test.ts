@@ -6,6 +6,7 @@ vi.mock("../repositories/collectionRepository.js", () => ({
   findFirstChampion: vi.fn(),
   countOwnedChampions: vi.fn(),
   findOwnedSkins: vi.fn(),
+  findOwnedChromas: vi.fn(),
   findActivityDays: vi.fn(),
   findMatchDates: vi.fn(),
 }));
@@ -44,6 +45,14 @@ beforeEach(() => {
       acquiredAt: new Date("2024-02-01T00:00:00.000Z"),
     },
   ]);
+  vi.mocked(collectionRepository.findOwnedChromas).mockResolvedValue([
+    {
+      chromaId: 103052,
+      skinId: 103001,
+      name: "Ahri dinastía (Ahriversario)",
+      acquiredAt: new Date("2024-04-01T00:00:00.000Z"),
+    },
+  ]);
   vi.mocked(collectionRepository.findActivityDays).mockResolvedValue([
     { day: "2026-01-02" },
     { day: "2026-01-03" },
@@ -79,6 +88,7 @@ describe("datos de la exportación de Riot", () => {
       num: 1,
       name: "Ahri dinastía",
       acquiredAt: "2024-02-01T00:00:00.000Z",
+      chromas: [{ id: 103052, name: "Ahri dinastía (Ahriversario)" }],
     });
   });
 

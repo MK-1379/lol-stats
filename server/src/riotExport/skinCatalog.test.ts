@@ -34,6 +34,10 @@ describe("parseCatalog", () => {
     expect(catalog.skins.has(103000)).toBe(false);
     expect(catalog.skins.get(103001)).toMatchObject({ num: 1, name: "Ahri dinastía" });
     expect(catalog.skins.has(103052)).toBe(false);
+    expect(catalog.chromas.get(103052)).toEqual({
+      skinId: 103001,
+      name: "Ahri dinastía (Ahriversario)",
+    });
   });
 });
 
@@ -66,6 +70,14 @@ describe("buildImportRows", () => {
       },
     ]);
     expect(rows.chromaCount).toBe(2);
+    expect(rows.chromas).toEqual([
+      {
+        chromaId: 103052,
+        skinId: 103001,
+        name: "Ahri dinastía (Ahriversario)",
+        acquiredAt: new Date("2024-04-01T00:00:00.000Z"),
+      },
+    ]);
     expect(rows.champions[0]).toMatchObject({ championKey: "MonkeyKing" });
     expect(rows.activityDays).toEqual([{ day: "2024-01-01" }]);
   });
