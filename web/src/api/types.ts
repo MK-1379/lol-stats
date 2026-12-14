@@ -282,3 +282,29 @@ export type ChampionListEntry = {
   key: string;
   name: string;
 };
+
+export type AccountHistory = {
+  accountCreatedAt: string | null;
+  exportedAt: string;
+  firstChampion: { key: string; name: string; acquiredAt: string } | null;
+};
+
+export type OwnedSkin = {
+  id: number;
+  championKey: string;
+  championName: string;
+  num: number;
+  name: string;
+  acquiredAt: string;
+};
+
+export type Collection = {
+  exportedAt: string;
+  totals: { skins: number; chromas: number; champions: number };
+  skins: OwnedSkin[];
+};
+
+export type Activity = {
+  exportedAt: string;
+  days: string[];
+};

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import type { OwnedSkin } from "../api/types";
+import { championOptions, countByYear, topChampions } from "./collection";
+
+function skin(id: number, championKey: string, championName: string, acquiredAt: string): OwnedSkin {
+  return { id, championKey, championName, num: id % 1000, name: `Skin ${id}`, acquiredAt };
+}
+
+const skins = [
+  skin(103001, "Ahri", "Ahri", "2024-01-05T10:00:00.000Z"),
+  skin(103002, "Ahri", "Ahri", "2025-02-05T10:00:00.000Z"),
+  skin(62005, "MonkeyKing", "Wukong", "2025-03-05T10:00:00.000Z"),
+  skin(1001, "Annie", "Annie", "2025-04-05T10:00:00.000Z"),
+];
+
+describe("colección", () => {
+  it("cuenta skins por año en orden", () => {
+    expect(countByYear(skins)).toEqual([
+      { year: 2024, count: 1 },
+      { year: 2025, count: 3 },
+    ]);
+  });
+
+  it("ordena los campeones del filtro por nombre visible, no por clave", () => {
+    expect(championOptions(skins).map((option) => option.name)).toEqual(["Ahri", "Annie", "Wukong"]);
+  });
+
+  it("saca los campeones con más skins", () => {
+    expect(topChampions(skins, 2)).toEqual([
+      { key: "Ahri", name: "Ahri", count: 2 },
+      { key: "Annie", name: "Annie", count: 1 },
+    ]);
+  });
+});

@@ -61,6 +61,22 @@ export function formatShortDate(isoDate: string) {
   return shortDateFormatter.format(new Date(isoDate));
 }
 
+const fullDateFormatter = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+export function formatFullDate(isoDate: string) {
+  return fullDateFormatter.format(new Date(isoDate));
+}
+
+const monthYearFormatter = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" });
+
+export function formatMonthYear(isoDate: string) {
+  return monthYearFormatter.format(new Date(isoDate));
+}
+
 const TIERS = ["IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND"];
 const DIVISIONS = ["IV", "III", "II", "I"];
 
@@ -143,6 +159,10 @@ export function championIconUrl(championName: string) {
 
 export function championBuildPath(championName: string) {
   return `/campeon/${championKey(championName)}`;
+}
+
+export function skinLoadingUrl(championKey: string, num: number) {
+  return `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${championKey}_${num}.jpg`;
 }
 
 export function championSplashUrl(championName: string) {

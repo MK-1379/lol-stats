@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { QUEUE_FILTERS } from "../config/queues.js";
 import * as buildService from "../services/buildService.js";
+import * as collectionService from "../services/collectionService.js";
 import * as coachService from "../services/coachService.js";
 import * as coachSummaryService from "../services/coachSummaryService.js";
 import * as matchupService from "../services/matchupService.js";
@@ -121,4 +122,16 @@ export async function getMeta(req: Request, res: Response) {
 
 export async function getChampionList(req: Request, res: Response) {
   res.json(await metaService.getChampionList());
+}
+
+export async function getAccountHistory(req: Request, res: Response) {
+  res.json(await collectionService.getAccountHistory());
+}
+
+export async function getCollection(req: Request, res: Response) {
+  res.json(await collectionService.getCollection());
+}
+
+export async function getActivity(req: Request, res: Response) {
+  res.json(await collectionService.getActivity());
 }
