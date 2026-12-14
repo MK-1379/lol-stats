@@ -10,6 +10,7 @@ const championFull = {
       skins: [
         { id: "103000", num: 0, name: "default" },
         { id: "103001", num: 1, name: "Ahri dinastía" },
+        { id: "103052", num: 52, name: "Ahri dinastía (Ahriversario)", parentSkin: 1 },
       ],
     },
     MonkeyKing: {
@@ -22,7 +23,7 @@ const championFull = {
 };
 
 describe("parseCatalog", () => {
-  it("indexa campeones y skins por id e ignora la skin por defecto", () => {
+  it("indexa campeones y skins por id e ignora la skin por defecto y los cromas", () => {
     const catalog = parseCatalog(championFull);
 
     expect(catalog.champions.get(62)).toEqual({
@@ -32,6 +33,7 @@ describe("parseCatalog", () => {
     });
     expect(catalog.skins.has(103000)).toBe(false);
     expect(catalog.skins.get(103001)).toMatchObject({ num: 1, name: "Ahri dinastía" });
+    expect(catalog.skins.has(103052)).toBe(false);
   });
 });
 
@@ -45,6 +47,7 @@ describe("buildImportRows", () => {
         skins: [
           { id: 62005, acquiredAt: "2024-02-01T00:00:00.000Z" },
           { id: 103023, acquiredAt: "2024-03-01T00:00:00.000Z" },
+          { id: 103052, acquiredAt: "2024-04-01T00:00:00.000Z" },
         ],
         activityDays: ["2024-01-01"],
       },
@@ -62,7 +65,7 @@ describe("buildImportRows", () => {
         acquiredAt: new Date("2024-02-01T00:00:00.000Z"),
       },
     ]);
-    expect(rows.chromaCount).toBe(1);
+    expect(rows.chromaCount).toBe(2);
     expect(rows.champions[0]).toMatchObject({ championKey: "MonkeyKing" });
     expect(rows.activityDays).toEqual([{ day: "2024-01-01" }]);
   });
