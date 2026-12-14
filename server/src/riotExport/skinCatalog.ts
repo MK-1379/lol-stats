@@ -13,7 +13,14 @@ const championFullSchema = z.object({
       key: z.string(),
       id: z.string(),
       name: z.string(),
-      skins: z.array(z.object({ id: z.string(), num: z.number(), name: z.string() })),
+      skins: z.array(
+        z.object({
+          id: z.string(),
+          num: z.number(),
+          name: z.string(),
+          parentSkin: z.number().optional(),
+        }),
+      ),
     }),
   ),
 });
@@ -40,7 +47,7 @@ export function parseCatalog(raw: unknown): Catalog {
     champions.set(info.championId, info);
 
     for (const skin of champion.skins) {
-      if (skin.num === 0) continue;
+      if (skin.num === 0 || skin.parentSkin !== undefined) continue;
       skins.set(Number(skin.id), { ...info, num: skin.num, name: skin.name });
     }
   }
