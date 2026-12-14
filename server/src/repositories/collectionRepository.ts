@@ -16,6 +16,10 @@ export function findOwnedSkins() {
   return prisma.ownedSkin.findMany({ orderBy: [{ acquiredAt: "desc" }, { skinId: "asc" }] });
 }
 
+export function findOwnedChromas() {
+  return prisma.ownedChroma.findMany({ orderBy: [{ acquiredAt: "asc" }, { chromaId: "asc" }] });
+}
+
 export function findActivityDays() {
   return prisma.activityDay.findMany({ orderBy: { day: "asc" } });
 }

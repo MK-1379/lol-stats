@@ -2,7 +2,7 @@ import { useId, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { OwnedSkin } from "../api/types";
 import { useAccountHistory, useCollection } from "../hooks/useRiotExport";
-import { championOptions, countByYear, topChampions } from "../utils/collection";
+import { championOptions, chromaLabel, countByYear, topChampions } from "../utils/collection";
 import { formatFullDate, skinLoadingUrl } from "../utils/format";
 import { Panel } from "./ui/Panel";
 import { StateMessage } from "./ui/StateMessage";
@@ -228,6 +228,20 @@ function SkinCard({ skin }: { skin: OwnedSkin }) {
           <p className="text-meta text-muted">
             <time dateTime={skin.acquiredAt}>{formatFullDate(skin.acquiredAt)}</time>
           </p>
+          {skin.chromas.length > 0 && (
+            <details className="mt-1 text-meta">
+              <summary className="focus-ring w-fit cursor-pointer rounded-ui font-semibold text-brand">
+                {skin.chromas.length} {skin.chromas.length === 1 ? "croma" : "cromas"}
+              </summary>
+              <ul className="mt-1 grid gap-0.5 text-muted">
+                {skin.chromas.map((chroma) => (
+                  <li key={chroma.id} className="truncate" title={chroma.name}>
+                    {chromaLabel(skin.name, chroma.name)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </figcaption>
       </figure>
     </li>

@@ -27,16 +27,19 @@ const championFullSchema = z.object({
 
 type ChampionInfo = { championId: number; championKey: string; championName: string };
 type SkinInfo = ChampionInfo & { num: number; name: string };
+type ChromaInfo = { skinId: number; name: string };
 
 export type Catalog = {
   champions: Map<number, ChampionInfo>;
   skins: Map<number, SkinInfo>;
+  chromas: Map<number, ChromaInfo>;
 };
 
 export function parseCatalog(raw: unknown): Catalog {
   const { data } = championFullSchema.parse(raw);
   const champions = new Map<number, ChampionInfo>();
   const skins = new Map<number, SkinInfo>();
+  const chromas = new Map<number, ChromaInfo>();
 
   for (const champion of Object.values(data)) {
     const info = {
@@ -47,12 +50,19 @@ export function parseCatalog(raw: unknown): Catalog {
     champions.set(info.championId, info);
 
     for (const skin of champion.skins) {
-      if (skin.num === 0 || skin.parentSkin !== undefined) continue;
+      if (skin.num === 0) continue;
+      if (skin.parentSkin !== undefined) {
+        chromas.set(Number(skin.id), {
+          skinId: info.championId * 1000 + skin.parentSkin,
+          name: skin.name,
+        });
+        continue;
+      }
       skins.set(Number(skin.id), { ...info, num: skin.num, name: skin.name });
     }
   }
 
-  return { champions, skins };
+  return { champions, skins, chromas };
 }
 
 export async function fetchCatalog() {
@@ -75,9 +85,15 @@ export function buildImportRows(data: RiotExportData, catalog: Catalog) {
     return info ? [{ skinId: item.id, ...info, acquiredAt: new Date(item.acquiredAt) }] : [];
   });
 
+  const chromas = data.skins.flatMap((item) => {
+    const info = catalog.chromas.get(item.id);
+    return info ? [{ chromaId: item.id, ...info, acquiredAt: new Date(item.acquiredAt) }] : [];
+  });
+
   return {
     champions,
     skins,
+    chromas,
     chromaCount: data.skins.length - skins.length,
     activityDays: data.activityDays.map((day) => ({ day })),
   };

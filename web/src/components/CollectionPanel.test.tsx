@@ -14,6 +14,7 @@ function makeSkins(count: number, championKey = "Ahri", championName = "Ahri"): 
     num: index + 1,
     name: `${championName} ${index + 1}`,
     acquiredAt: "2025-06-01T10:00:00.000Z",
+    chromas: [],
   }));
 }
 
@@ -84,6 +85,26 @@ describe("CollectionPanel", () => {
     const gallery = screen.getByRole("region", { name: "Skins" });
     expect(within(gallery).getAllByRole("listitem")).toHaveLength(1);
     expect(within(gallery).getByText("Wukong 1")).toBeInTheDocument();
+  });
+
+  it("muestra cuántos cromas tiene cada skin y sus colores al desplegar", async () => {
+    const user = userEvent.setup();
+    const [withChromas] = makeSkins(1, "Ahri", "Ahri");
+    withChromas.name = "Ahri K/DA - ALL OUT";
+    withChromas.chromas = [
+      { id: 103034, name: "Ahri K/DA - ALL OUT (rubí)" },
+      { id: 103035, name: "Ahri K/DA - ALL OUT (cuarzo rosa)" },
+    ];
+    renderPanel({
+      exportedAt: "2026-12-12T20:00:00.000Z",
+      totals: { skins: 1, chromas: 2, champions: 172 },
+      skins: [withChromas],
+    });
+
+    await user.click(await screen.findByText("2 cromas"));
+
+    expect(screen.getByText("rubí")).toBeVisible();
+    expect(screen.getByText("cuarzo rosa")).toBeVisible();
   });
 
   it("avisa si todavía no se ha importado la exportación", async () => {

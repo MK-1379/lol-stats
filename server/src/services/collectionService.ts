@@ -20,12 +20,20 @@ export async function getAccountHistory() {
 }
 
 export async function getCollection() {
-  const [riotExport, championCount, skins] = await Promise.all([
+  const [riotExport, championCount, skins, chromas] = await Promise.all([
     collectionRepository.findRiotExport(),
     collectionRepository.countOwnedChampions(),
     collectionRepository.findOwnedSkins(),
+    collectionRepository.findOwnedChromas(),
   ]);
   if (!riotExport) return null;
+
+  const chromasBySkin = new Map<number, { id: number; name: string }[]>();
+  for (const chroma of chromas) {
+    const list = chromasBySkin.get(chroma.skinId) ?? [];
+    list.push({ id: chroma.chromaId, name: chroma.name });
+    chromasBySkin.set(chroma.skinId, list);
+  }
 
   return {
     exportedAt: riotExport.exportedAt,
@@ -37,6 +45,7 @@ export async function getCollection() {
       num: skin.num,
       name: skin.name,
       acquiredAt: skin.acquiredAt,
+      chromas: chromasBySkin.get(skin.skinId) ?? [],
     })),
   };
 }
