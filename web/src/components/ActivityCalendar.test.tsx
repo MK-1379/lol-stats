@@ -47,9 +47,17 @@ describe("ActivityCalendar", () => {
     expect(screen.getByRole("img", { name: "1 días con LoL en 2025" })).toBeInTheDocument();
   });
 
-  it("avisa si todavía no se ha importado la exportación", async () => {
+  it("avisa si todavía no hay partidas ni exportación", async () => {
     renderCalendar(null);
 
-    expect(await screen.findByText(/Todavía no se ha importado/)).toBeInTheDocument();
+    expect(await screen.findByText(/Todavía no hay partidas guardadas/)).toBeInTheDocument();
+  });
+
+  it("explica de dónde salen los días cuando solo hay partidas", async () => {
+    renderCalendar({ exportedAt: null, days: ["2026-12-14"] });
+
+    expect(
+      await screen.findByText("Días con al menos una partida guardada, en hora de España."),
+    ).toBeInTheDocument();
   });
 });

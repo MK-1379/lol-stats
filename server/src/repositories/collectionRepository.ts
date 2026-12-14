@@ -19,3 +19,7 @@ export function findOwnedSkins() {
 export function findActivityDays() {
   return prisma.activityDay.findMany({ orderBy: { day: "asc" } });
 }
+
+export function findMatchDates() {
+  return prisma.match.findMany({ select: { gameCreation: true } });
+}
