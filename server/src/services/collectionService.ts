@@ -1,4 +1,5 @@
 import * as collectionRepository from "../repositories/collectionRepository.js";
+import { toLocalDay } from "../riotExport/extract.js";
 
 export async function getAccountHistory() {
   const [riotExport, firstChampion] = await Promise.all([
@@ -41,11 +42,16 @@ export async function getCollection() {
 }
 
 export async function getActivity() {
-  const [riotExport, days] = await Promise.all([
+  const [riotExport, exportDays, matches] = await Promise.all([
     collectionRepository.findRiotExport(),
     collectionRepository.findActivityDays(),
+    collectionRepository.findMatchDates(),
   ]);
-  if (!riotExport) return null;
+  const days = new Set(exportDays.map((row) => row.day));
+  for (const match of matches) {
+    days.add(toLocalDay(match.gameCreation));
+  }
+  if (days.size === 0) return null;
 
-  return { exportedAt: riotExport.exportedAt, days: days.map((row) => row.day) };
+  return { exportedAt: riotExport?.exportedAt ?? null, days: [...days].sort() };
 }

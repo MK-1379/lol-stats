@@ -305,6 +305,6 @@ export type Collection = {
 };
 
 export type Activity = {
-  exportedAt: string;
+  exportedAt: string | null;
   days: string[];
 };

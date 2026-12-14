@@ -22,6 +22,5 @@ export function useActivity() {
   return useQuery({
     queryKey: ["activity"],
     queryFn: () => fetchJson<Activity | null>("/api/activity"),
-    staleTime: Infinity,
   });
 }

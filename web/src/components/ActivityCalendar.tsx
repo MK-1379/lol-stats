@@ -38,7 +38,7 @@ export function ActivityCalendar() {
       ) : !data || year === undefined ? (
         <StateMessage
           kind="empty"
-          message="Todavía no se ha importado la exportación de datos de Riot."
+          message="Todavía no hay partidas guardadas ni exportación de Riot importada."
         />
       ) : (
         <YearCalendar year={year} days={data.days} exportedAt={data.exportedAt} />
@@ -86,7 +86,7 @@ function YearCalendar({
 }: {
   year: number;
   days: string[];
-  exportedAt: string;
+  exportedAt: string | null;
 }) {
   const yearDays = days.filter((day) => day.startsWith(`${year}-`));
   const weeks = buildYearGrid(year, new Set(yearDays));
@@ -159,8 +159,10 @@ function YearCalendar({
       </div>
 
       <p className="text-meta text-faint">
-        Días en los que abriste el cliente de LoL (incluye TFT), en hora de España. Datos de la
-        exportación de Riot hasta el {formatFullDate(exportedAt)}.
+        Días con al menos una partida guardada
+        {exportedAt &&
+          ` o en los que abriste el cliente de LoL (incluye TFT) según la exportación de Riot hasta el ${formatFullDate(exportedAt)}`}
+        , en hora de España.
       </p>
     </div>
   );

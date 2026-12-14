@@ -7,6 +7,7 @@ vi.mock("../repositories/collectionRepository.js", () => ({
   countOwnedChampions: vi.fn(),
   findOwnedSkins: vi.fn(),
   findActivityDays: vi.fn(),
+  findMatchDates: vi.fn(),
 }));
 
 import { createApp } from "../app.js";
@@ -47,6 +48,7 @@ beforeEach(() => {
     { day: "2026-01-02" },
     { day: "2026-01-03" },
   ]);
+  vi.mocked(collectionRepository.findMatchDates).mockResolvedValue([]);
 });
 
 describe("datos de la exportación de Riot", () => {
@@ -87,8 +89,32 @@ describe("datos de la exportación de Riot", () => {
     expect(response.body.days).toEqual(["2026-01-02", "2026-01-03"]);
   });
 
-  it("los tres endpoints responden null si todavía no se ha importado nada", async () => {
+  it("GET /api/activity añade los días de las partidas guardadas, en hora de España y sin repetir", async () => {
+    vi.mocked(collectionRepository.findMatchDates).mockResolvedValue([
+      { gameCreation: new Date("2026-01-03T18:00:00.000Z") },
+      { gameCreation: new Date("2026-12-14T23:30:00.000Z") },
+    ]);
+
+    const response = await request(app).get("/api/activity");
+
+    expect(response.body.days).toEqual(["2026-01-02", "2026-01-03", "2026-12-15"]);
+  });
+
+  it("GET /api/activity funciona sin exportación usando solo las partidas", async () => {
     vi.mocked(collectionRepository.findRiotExport).mockResolvedValue(null);
+    vi.mocked(collectionRepository.findActivityDays).mockResolvedValue([]);
+    vi.mocked(collectionRepository.findMatchDates).mockResolvedValue([
+      { gameCreation: new Date("2026-12-14T18:00:00.000Z") },
+    ]);
+
+    const response = await request(app).get("/api/activity");
+
+    expect(response.body).toEqual({ exportedAt: null, days: ["2026-12-14"] });
+  });
+
+  it("los tres endpoints responden null si no hay exportación ni partidas", async () => {
+    vi.mocked(collectionRepository.findRiotExport).mockResolvedValue(null);
+    vi.mocked(collectionRepository.findActivityDays).mockResolvedValue([]);
 
     for (const path of ["/api/account", "/api/collection", "/api/activity"]) {
       const response = await request(app).get(path);
