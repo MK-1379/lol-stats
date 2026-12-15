@@ -5,71 +5,100 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6%20%7C%207-3178c6)
 ![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-00758f)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8b5cf6)](LICENSE)
 
 A full-stack League of Legends stats dashboard for my own account (**M0n0kuum44#SSJ**, EUW), built with React, TypeScript, Node.js and the official Riot Games API.
 
-**Live demo:** https://lolstats-mk.duckdns.org
-
-A background worker downloads every match of the current season, my ranks, champion mastery and match timelines from the Riot API and stores them in MySQL. A REST API turns that data into stats, a performance score, matchups, coaching tips and champion builds, and a React frontend shows it all in a dashboard inspired by sites like OP.GG, u.gg and DeepLoL. The browser never talks to Riot: the API key only lives on the server.
+**Live demo:** https://lolstats-mk.duckdns.org (the interface is in Spanish)
 
 <p align="center">
-  <img src="docs/screenshots/overview.webp" alt="Profile overview with ranked cards, mastery, recent form and the match history grouped into play sessions" width="100%">
+  <img src="docs/screenshots/overview.webp" alt="Profile overview with both ranked cards, champion mastery, recent form and the match history grouped into play sessions" width="100%">
 </p>
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/scoreboard.webp" alt="Expanded match with the scoreboard of all 10 players, the per-player share of damage, the gold difference chart with objectives and the score breakdown" width="560"></td>
-    <td align="center"><img src="docs/screenshots/mobile.webp" alt="Profile on a mobile screen" width="280"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Scoreboard, team split, gold graph and score breakdown</sub></td>
-    <td align="center"><sub>Mobile layout</sub></td>
-  </tr>
-</table>
+A background worker downloads every ranked match of the season, plus my ranks, champion mastery and match timelines, and stores them in MySQL. A REST API turns that data into stats, a performance score, matchups, coaching tips and champion builds, and a React app shows it all in a dashboard inspired by OP.GG, u.gg and DeepLoL. The browser never talks to the Riot API: the key only lives on the server.
+
+**Contents:** [Highlights](#highlights) · [Features](#features) · [Architecture](#architecture) · [API](#api) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Development and tests](#development-and-tests) · [Design decisions](#design-decisions)
 
 ## Highlights
 
 - **End-to-end project:** data ingestion from an external API, a relational database, a layered REST API, a React SPA, tests, CI/CD and a production deployment.
-- **Rate-limit aware worker:** four scheduled jobs (my matches every 30 minutes, high-elo matches every hour, the AI coach summary twice an hour, champion data every night) behind a sliding-window rate limiter (18 requests per second and 95 every 2 minutes). They only request what isn't stored yet, and a one-off script backfills the whole season.
+- **Rate-limit aware worker:** four scheduled jobs behind a sliding-window rate limiter (18 requests per second and 95 every 2 minutes). They only request what isn't stored yet, and a one-off script backfills the whole season.
 - **Explainable metrics:** the 0-10 performance score and the coaching tips are transparent rules, tested and shown with their breakdown, not a black box.
-- **Accessible and responsive:** keyboard navigation, screen reader labels, table views for every chart, and animations and hover effects that respect "reduce motion" and touch screens.
+- **AI where it helps, and only there:** an optional summary written in the background from stats that are already calculated. The app works without it.
+- **Privacy by design:** skins and account history come from Riot's personal data export, reduced to item IDs and dates before anything reaches the database.
+- **Accessible and responsive:** keyboard navigation, screen reader labels, table views for the charts, and animations that respect "reduce motion".
 - **Automated delivery:** every push to `main` runs lint, tests and builds, builds the Docker images and deploys to an Oracle Cloud VM over SSH.
 
 ## Features
 
-### Profile
+A queue filter (SoloQ+Flex, SoloQ or Flex) applies to the overview, champions, performance charts and coach, and the choice is remembered.
 
-- **Queue filter:** SoloQ+Flex, SoloQ or Flex. Every tab refetches its data for the selected queue and the choice is remembered.
-- **Overview:** current rank in each queue with its emblem, LP to the next division and the peak rank reached, top 3 champion masteries, and form over the last 20 matches (win rate, average KDA, score and roles played).
-- **Whole season:** every ranked match since the start of the 2026 season, not only the last ones.
-- **Match history:** filterable by result and role and grouped into **play sessions** (games less than an hour apart), each session with its record and duration. Every match shows my summoner spells, runes and final items.
-- **Scoreboard:** all 10 players of each match with their current rank (emblem, tier and division of the match's queue), summoner spells, keystone and secondary rune tree, final items and trinket, damage, gold, CS and vision, the MVP and the breakdown of my score.
-- **Team split:** bars that compare both teams in kills, gold, damage and vision, and each player's share of their team.
-- **Gold difference graph:** the gold lead minute by minute from the match timeline, blue above the line and red below, with dragons, heralds and barons marked for each team.
+### Overview
+
+- **Ranks:** current rank in each queue with its emblem, LP to the next division and the peak rank reached.
+- **Recent form:** win rate, average KDA, score and roles over the last 20 matches, plus my top 3 champion masteries.
+- **Match history:** the latest 100 matches, filterable by result and role and grouped into **play sessions** (games less than an hour apart), each with its record and duration.
 - **Performance score (0-10):** weighs KDA, deaths, vision, CS or assists depending on the role, plus the result.
 
+Opening a match shows:
+
+- **Scoreboard:** all 10 players with their current rank, summoner spells, runes, final items, damage, gold, CS and vision, plus the MVP.
+- **Team split:** both teams compared in kills, gold, damage and vision, and each player's share of their team.
+- **Gold difference graph:** the lead minute by minute, with the objectives taken by each team.
+- **Score breakdown:** how many points each part adds and the target it's compared with.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/scoreboard.webp" alt="Expanded match with the scoreboard of all 10 players, the share of damage per player, the gold difference graph with objectives and the score breakdown" width="520"></td>
+    <td align="center"><img src="docs/screenshots/mobile.webp" alt="Profile overview on a mobile screen" width="320"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Match details</sub></td>
+    <td align="center"><sub>Mobile layout</sub></td>
+  </tr>
+</table>
+
+### Champions and builds
+
+The **Champions** tab lists every champion I've played this season, with search and sorting by games, win rate or KDA.
+
+Clicking a champion icon opens `/campeon/:champion` with the recommended build for each position: runes, summoner spells, starting items, core build, boots, late items and skill order, each option with its win rate and number of games. Builds are aggregated from the 10 players of every stored match: my own games plus a sample of Master+ EUW matches that the worker collects every hour and keeps for 14 days.
+
+Below the build, **my matchups** with that champion show my record against every lane opponent, sortable by most played or hardest.
+
 <p align="center">
-  <img src="docs/screenshots/performance.webp" alt="Performance tab with the rank evolution chart, the KDA trend, the playstyle table and the win rate by hour of the day" width="100%">
+  <img src="docs/screenshots/build.webp" alt="Nami build page with runes, spells, items, skill order and my matchups" width="100%">
 </p>
 
-- **Champions:** a table sortable by games, win rate or KDA, with search.
-- **Performance:** LP progression over 7, 30 or 90 days, KDA, CS/min and vision trends, **my playstyle** (the last 20 matches against the whole season in 8 metrics, plus win rate on the blue and red side) and **win rate by hour of the day**.
-- **Coach:** compares my stats with my lane opponent (gold difference, deaths, CS, vision, kill participation), picks the 3 things to improve, my strengths and a weekly goal. An optional AI summary turns the report into a short text. The worker writes it in the background, so the tab opens instantly even with slow free models.
+### Performance
+
+- **Rank evolution** over 7, 30 or 90 days, and KDA, CS/min and vision trends.
+- **My playstyle:** the last 20 matches against the whole season in 8 metrics, plus the win rate on the blue and red side.
+- **Win rate by hour of the day**, with hours under 10 games faded out.
+- **Activity calendar:** the days I played in each year, with the longest streak and the busiest month.
 
 <p align="center">
-  <img src="docs/screenshots/coach.webp" alt="Coach tab with AI summary, weekly goal and three tips" width="100%">
+  <img src="docs/screenshots/performance.webp" alt="Performance tab with the rank evolution, the KDA trend, the playstyle table, the win rate by hour and the activity calendar" width="100%">
 </p>
 
-### Champion builds
+### Collection
 
-Clicking any champion icon opens `/campeon/:champion` with the recommended build for each position: runes, summoner spells, starting items, core build, boots, late items and skill order, each option with its win rate and number of games.
+Every skin I own with its artwork and the date I got it, filterable by champion, with its chromas in a dropdown. It also shows skins per year, the champions with the most skins and my first champion, and the header shows when I started playing.
 
-The build is aggregated from the 10 players of every stored match: my own games plus a sample of Master+ EUW matches that the worker collects every hour and keeps for 14 days.
-
-Below the build, **my matchups** with that champion: every lane opponent I've faced, sortable by most played or hardest, with my record against each one.
+The Riot API doesn't offer this data, so it comes from [Riot's personal data export](#optional-import-your-riot-data-export).
 
 <p align="center">
-  <img src="docs/screenshots/build.webp" alt="Nami build page with runes, spells, items, skill order and my matchups as Nami" width="100%">
+  <img src="docs/screenshots/collection.webp" alt="Collection tab with the totals of skins, chromas and champions, skins per year and the skin gallery" width="100%">
+</p>
+
+### Coach
+
+Compares my stats with my lane opponent (gold difference, deaths, CS, vision, kill participation) and picks up to 3 things to improve, my strengths and a weekly goal.
+
+An optional AI summary connects those numbers with my best champions, my recent trend and my hardest matchups. The worker writes it in the background once a day for each queue, so the tab opens instantly even with slow free models.
+
+<p align="center">
+  <img src="docs/screenshots/coach.webp" alt="Coach tab with the AI summary, the weekly goal, strengths and tips to improve" width="100%">
 </p>
 
 ## Architecture
@@ -77,10 +106,12 @@ Below the build, **my matchups** with that champion: every lane opponent I've fa
 ```mermaid
 flowchart LR
     riot[Riot API] -->|scheduled jobs| worker
-    ddragon[Data Dragon] -->|items, runes, champions| worker
+    ddragon[Data Dragon] -->|champions| worker
     worker -->|Prisma| db[(MySQL)]
+    worker <-->|optional summary| ai[AI model]
+    export[Riot data export] -->|import script| db
     api["REST API<br>Express"] -->|Prisma| db
-    api -->|optional| ai[AI summary]
+    ddragon -->|items and runes| api
     web["React SPA<br>served by nginx"] -->|/api| api
     user((Browser)) --> web
 ```
@@ -90,13 +121,33 @@ Four services in Docker Compose:
 | Service | What it does | Local port |
 | --- | --- | --- |
 | `db` | MySQL 8.4 with a volume for the data | 3308 |
-| `worker` | node-cron jobs: player sync every 30 min (my ranks, matches, scoreboards, timelines, builds and the ranks of the other players), high-elo collector every hour, AI coach summary at :05 and :35, champion data every night | — |
-| `api` | Express REST API | 3000 |
+| `worker` | Scheduled jobs with node-cron | — |
+| `api` | Express REST API, limited to 60 requests per minute per client | 3000 |
 | `web` | nginx serves the React build and proxies `/api` to the `api` container | 8080 |
 
-The server is split into layers: `routes` → `controllers` (input validation with Zod) → `services` (calculations) → `repositories` (queries with Prisma). `api` and `worker` share the same code and Docker image.
+The worker's jobs:
 
-### API
+| Job | When |
+| --- | --- |
+| My ranks, matches, scoreboards, timelines, builds and the ranks of the other players | Every 30 minutes |
+| High-elo matches for the champion builds | Every hour |
+| AI coach summaries, only if today's are missing | Twice an hour |
+| Champion data | Every night |
+
+The server is split into layers: `routes` → `controllers` (input validation with Zod) → `services` (calculations) → `repositories` (queries with Prisma). `api` and `worker` share the same code.
+
+```text
+lol-stats/
+├── server/
+│   ├── prisma/          # schema and migrations
+│   └── src/             # API, worker, Riot client, sync jobs and scripts
+├── web/
+│   └── src/             # React app: pages, components, hooks and utils
+├── docs/screenshots/
+└── compose.yaml
+```
+
+## API
 
 | Endpoint | Returns |
 | --- | --- |
@@ -116,8 +167,11 @@ The server is split into layers: `routes` → `controllers` (input validation wi
 | `GET /api/playstyle` | Last 20 matches against the season, by map side and by hour |
 | `GET /api/coach` | Coaching report |
 | `GET /api/coach/summary` | AI summary of the report, written by the worker once a day |
+| `GET /api/account` | Account creation date and first champion |
+| `GET /api/collection` | Owned skins with their chromas and dates, and totals |
+| `GET /api/activity` | Days played, from the stored matches and the data export |
 
-Most endpoints accept `?queue=all|solo|flex`.
+The endpoints for ranked stats accept `?queue=`.
 
 ## Tech stack
 
@@ -139,9 +193,18 @@ Requirements: Docker with Docker Compose, Node.js 24 and a Riot API key ([develo
    cp .env.example .env
    ```
 
-   Fill in `.env` with your Riot API key, your Riot ID and the MySQL passwords. `DATABASE_URL` is the connection from your machine, for example `mysql://lolstats:change_me@localhost:3308/lolstats`, with the same password as `MYSQL_PASSWORD`. `AI_API_KEY` is optional: without it the Coach tab works but hides the AI summary. `HIGH_ELO_MATCHES_PER_RUN` limits the high-elo collector and `RANK_REFRESH_PER_RUN` the rank lookups for the other players in each run (`0` turns either of them off).
+2. Fill in `.env`:
 
-2. Start the database and apply the migrations:
+   | Variable | Value |
+   | --- | --- |
+   | `RIOT_API_KEY` | Your Riot API key |
+   | `RIOT_GAME_NAME`, `RIOT_TAG_LINE` | Your Riot ID, without the `#` |
+   | `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` | Any passwords you choose |
+   | `DATABASE_URL` | The connection from your machine: `mysql://lolstats:<MYSQL_PASSWORD>@localhost:3308/lolstats` |
+   | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional. Any provider with an OpenAI-compatible API; without a key the app works without the AI summary |
+   | `HIGH_ELO_MATCHES_PER_RUN`, `RANK_REFRESH_PER_RUN` | Optional. Limits for the high-elo collector and the rank lookups in each run; `0` turns them off |
+
+3. Start the database and apply the migrations:
 
    ```bash
    docker compose up -d db
@@ -151,7 +214,7 @@ Requirements: Docker with Docker Compose, Node.js 24 and a Riot API key ([develo
    cd ..
    ```
 
-3. Start the remaining services and open http://localhost:8080:
+4. Start the remaining services and open http://localhost:8080:
 
    ```bash
    docker compose up -d --build
@@ -159,7 +222,9 @@ Requirements: Docker with Docker Compose, Node.js 24 and a Riot API key ([develo
 
 The first sync runs when the worker starts. You can follow it with `docker compose logs -f worker`.
 
-To download every match of the season at once, stop the worker and run the backfill script (it respects the rate limits, so it can take a while):
+### Optional: download the whole season
+
+Stop the worker and run the backfill script. It respects the rate limits, so it can take a while:
 
 ```bash
 docker compose stop worker
@@ -167,36 +232,52 @@ docker compose run --rm worker node dist/scripts/sync-season.js
 docker compose start worker
 ```
 
-## Development and tests
+### Optional: import your Riot data export
+
+The collection, the account age and the older days of the calendar need the personal data export that Riot sends on request. Unzip it outside the repository and run:
 
 ```bash
-cd server && npm run dev
-cd web && npm run dev
+cd server
+npx prisma generate
+npx tsx src/scripts/extract-riot-export.ts <unzipped-folder>
+npx tsx src/scripts/import-riot-export.ts
 ```
 
-In development the frontend runs at http://localhost:5173 and Vite proxies `/api` to the API.
+The first script reads only three files of the export and writes `riot-export.json` (ignored by Git) with item IDs and dates. The second one adds the names from Data Dragon and replaces the previous import.
+
+## Development and tests
+
+Start only the database with Docker, then each part in its own terminal:
+
+```bash
+docker compose up -d db
+cd server && npm ci && npx prisma generate && npm run dev
+cd web && npm ci && npm run dev
+```
+
+The frontend runs at http://localhost:5173 and Vite proxies `/api` to the API.
 
 ```bash
 cd server && npm test
 cd web && npm test
 ```
 
-- **Server (173 tests):** API routes with Supertest and mocked repositories, the rate limiter, the season backfill, coach rules, build aggregation, matchups, the gold timeline, playstyle stats, the high-elo collector, the rank cache refresh, and the Riot, Data Dragon and AI clients with a mocked `fetch`.
-- **Web (138 tests):** the score formula, play sessions, team split, formatters and components with Testing Library: match history, scoreboard, gold graph, player ranks, spells, runes and items, rank card, queue selector, playstyle and coach panels, matchups, the champion build page and the cursor spotlight.
+- **Server (189 tests):** API routes with Supertest and mocked repositories, the rate limiter, the sync jobs, the season backfill, coach rules, builds, matchups, the gold timeline, playstyle stats, the data export import, and the Riot, Data Dragon and AI clients with a mocked `fetch`.
+- **Web (158 tests):** the score formula, play sessions, team split, calendar and collection helpers, and components with Testing Library.
 
-The tests don't need a real Riot API key. On every push, GitHub Actions runs lint, tests and builds for both parts and builds the Docker images; on `main` it also deploys.
+The tests don't need a real Riot API key. On every pull request and every push to `main`, GitHub Actions runs the tests and builds of both parts, lints the frontend and builds the Docker images; on `main` it also deploys.
 
 ## Design decisions
 
 - **One account only.** Riot's personal API key is meant for showing your own stats and has low rate limits (100 requests every 2 minutes). Searching any player, like OP.GG does, needs a production key; I've applied for one.
-- **A shared rate limiter.** Every call to Riot goes through one sliding-window limiter, so the backfill script, the timelines and the high-elo collector can't go over the personal key limits together.
-- **Timelines are stored, not re-downloaded.** A match timeline is a large file, so the worker reduces it to the gold lead per minute and the objectives, keeps only that in `MatchTimeline` and fills 20 matches per run.
-- **Rank snapshots.** Riot doesn't provide LP history, so the worker stores a snapshot of the rank on every sync. The LP chart and the peak rank come from those snapshots, so they start when the worker started.
-- **Builds from stored matches, not scraping.** Build stats are computed from match and timeline data that the app already stores, plus a capped high-elo sample, so the collector stays inside the rate limits.
-- **The scoreboard has its own table** (`ScoreboardEntry`), so my own stats keep reading only my rows in `MatchParticipant`. It also stores each player's spells, keystone, secondary tree and the 7 item slots; older matches were completed by the worker, 20 per run, with one Riot call per match.
-- **Player ranks come from a cache, never from the request.** Showing the rank of 10 players would cost 10 Riot calls per opened match. Instead, the worker keeps a `PlayerRankCache` table for the players of my last 20 matches: it refreshes entries older than 12 hours, new players first, with at most 40 calls per run. The API only reads MySQL, so opening a scoreboard is instant and never spends rate limit. The rank shown is the current one (Riot has no rank history), for the queue the match was played in.
-- **The score and the coach tips aren't AI.** They're rules that can be checked on every match. The AI only writes the summary: the worker generates it in the background once a day and stores it in MySQL, and the app works without it.
-- **Design.** A dark purple theme with a slow ambient light, borderless surfaces and a light that follows the cursor inside each panel. The cursor effect uses a single `pointermove` listener and CSS variables, so it never re-renders React, and it's off on touch screens.
+- **A shared rate limiter.** Every call the worker makes to Riot goes through one sliding-window limiter, so timelines, ranks and the high-elo collector can't go over the key's limits together. The backfill runs with the worker stopped for the same reason.
+- **Timelines are stored, not re-downloaded.** A match timeline is a large file, so the worker keeps only the gold lead per minute and the objectives, 20 matches per run.
+- **Rank snapshots.** Riot doesn't provide LP history, so the worker stores a snapshot of the rank on every sync. The LP chart and the peak rank start when the worker started.
+- **Builds from stored matches, not scraping.** They're computed from data that the app already stores, plus a capped high-elo sample, so the collector stays inside the rate limits.
+- **Player ranks come from a cache, never from the request.** Showing the rank of 10 players would cost 10 Riot calls per opened match. The worker refreshes a cache for the players of my recent matches (entries older than 12 hours, at most 40 calls per run) and the API only reads MySQL. The rank shown is the current one, because Riot has no rank history.
+- **The score and the coach tips aren't AI.** They're rules that can be checked on every match. The model only writes the summary, which is stored in MySQL: if a call fails, the previous text stays and the worker tries again later.
+- **The data export is reduced before importing it.** It contains much more than skins, so a first script extracts only what the app shows. Refunds are subtracted, and the calendar combines the login days of the export with the stored matches, so it stays up to date without a new export.
+- **Design.** A dark purple theme with a slow ambient light and a light that follows the cursor inside each panel. The effect uses one `pointermove` listener and CSS variables, so it never re-renders React, and it's off on touch screens.
 - Matches shorter than 5 minutes (remakes) aren't stored.
 
 ## Roadmap
