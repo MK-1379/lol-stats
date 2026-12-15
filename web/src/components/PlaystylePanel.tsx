@@ -100,9 +100,11 @@ function Sides({ sides }: { sides: Playstyle["sides"] }) {
         {sides.map(({ side, games, winrate }) => (
           <li
             key={side}
-            className={`rounded-ui border-l-4 bg-panel-2 px-3 py-2 ${side === "blue" ? "border-win" : "border-loss"}`}
+            className="rounded-ui bg-panel-2 px-3 py-2"
           >
-            <p className="text-meta text-muted">{SIDE_LABELS[side]}</p>
+            <p className={`text-meta font-semibold ${side === "blue" ? "text-win" : "text-loss"}`}>
+              {SIDE_LABELS[side]}
+            </p>
             <p className="text-small">
               <span
                 className={`text-stat font-bold tabular-nums ${games ? winrateTone(winrate) : "text-faint"}`}

@@ -8,6 +8,7 @@ import { PORTFOLIO_URL, PROFILE_SECTIONS, REPOSITORY_URL } from "./sections";
 
 export function Footer() {
   const { data: meta } = useMeta();
+  const { isError: apiDown } = useApiHealth();
 
   return (
     <footer className="mt-8 border-t border-line bg-panel">
@@ -36,9 +37,7 @@ export function Footer() {
           </FooterColumn>
 
           <FooterColumn title="Datos">
-            <li>
-              <ApiStatus />
-            </li>
+            {apiDown && <li className="font-semibold text-loss">API sin respuesta</li>}
             <li>
               Región {meta?.region ?? "EUW"}
               {meta?.patch && ` · Parche ${meta.patch}`}
@@ -108,18 +107,5 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
       <span aria-hidden="true">↗</span>
       <span className="sr-only"> (se abre en una pestaña nueva)</span>
     </a>
-  );
-}
-
-function ApiStatus() {
-  const { isPending, isError } = useApiHealth();
-  const tone = isPending ? "bg-faint" : isError ? "bg-loss" : "bg-ok";
-  const label = isPending ? "Comprobando la API…" : isError ? "API sin respuesta" : "API operativa";
-
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span aria-hidden="true" className={`size-2 rounded-full ${tone}`} />
-      {label}
-    </span>
   );
 }

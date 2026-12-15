@@ -23,13 +23,13 @@ A background worker downloads every ranked match of the season, plus my ranks, c
 
 ## Highlights
 
-- **End-to-end project:** data ingestion from an external API, a relational database, a layered REST API, a React SPA, tests, CI/CD and a production deployment.
-- **Rate-limit aware worker:** four scheduled jobs behind a sliding-window rate limiter (18 requests per second and 95 every 2 minutes). They only request what isn't stored yet, and a one-off script backfills the whole season.
-- **Explainable metrics:** the 0-10 performance score and the coaching tips are transparent rules, tested and shown with their breakdown, not a black box.
-- **AI where it helps, and only there:** an optional summary written in the background from stats that are already calculated. The app works without it.
-- **Privacy by design:** skins and account history come from Riot's personal data export, reduced to item IDs and dates before anything reaches the database.
-- **Accessible and responsive:** keyboard navigation, screen reader labels, table views for the charts, and animations that respect "reduce motion".
-- **Automated delivery:** every push to `main` runs lint, tests and builds, builds the Docker images and deploys to an Oracle Cloud VM over SSH.
+- It covers the whole path: reading an external API, a relational database, a layered REST API, a React SPA, tests, CI/CD and a production deployment.
+- A worker runs four scheduled jobs behind a sliding-window rate limiter (18 requests per second and 95 every 2 minutes). They only request what isn't stored yet, and a one-off script backfills the whole season.
+- The 0-10 performance score and the coaching tips are plain rules with tests, and the app shows how each score was calculated.
+- The coach can add an optional AI summary, written in the background from stats that are already calculated. The app works without it.
+- Skins and account history come from Riot's personal data export, reduced to item IDs and dates before anything reaches the database.
+- Keyboard navigation, screen reader labels, table views for the charts, and animations that respect "reduce motion". It works on mobile too.
+- Every push to `main` runs lint, tests and builds, builds the Docker images and deploys to an Oracle Cloud VM over SSH.
 
 ## Features
 

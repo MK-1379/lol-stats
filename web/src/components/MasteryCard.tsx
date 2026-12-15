@@ -11,7 +11,7 @@ export function MasteryCard() {
   const { data = [], isPending, isError, error } = useMasteries();
 
   return (
-    <Panel title="Maestría">
+    <Panel title="Maestría" bare>
       {isPending ? (
         <StateMessage kind="loading" message="Cargando maestrías…" />
       ) : isError ? (
