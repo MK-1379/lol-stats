@@ -11,7 +11,7 @@ export function ChampionsMini({ onShowAll }: { onShowAll: () => void }) {
   const { data = [], isPending, isError, error } = useChampionStats();
 
   return (
-    <Panel title="Campeones más jugados">
+    <Panel title="Campeones más jugados" bare>
       {isPending ? (
         <StateMessage kind="loading" message="Cargando campeones…" />
       ) : isError ? (

@@ -41,10 +41,11 @@ describe("Footer", () => {
     expect(screen.getByText("Sincronizado ahora mismo")).toBeInTheDocument();
   });
 
-  it("indica que la API está operativa cuando /api/health responde", async () => {
+  it("no muestra ningún aviso cuando /api/health responde", async () => {
     renderFooter(200);
 
-    expect(await screen.findByText("API operativa")).toBeInTheDocument();
+    expect(await screen.findByText("Región EUW · Parche 26.24")).toBeInTheDocument();
+    expect(screen.queryByText("API sin respuesta")).not.toBeInTheDocument();
   });
 
   it("avisa si la API no responde", async () => {

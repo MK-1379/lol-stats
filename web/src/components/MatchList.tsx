@@ -170,8 +170,8 @@ function MatchRow({ match, isBest, order }: MatchRowProps) {
   const detailsId = `details-${match.matchId}`;
   const when = formatRelative(match.playedAt);
   const tone = match.win
-    ? { row: "bg-win-bg before:bg-win", text: "text-win", label: "Victoria" }
-    : { row: "bg-loss-bg before:bg-loss", text: "text-loss", label: "Derrota" };
+    ? { row: "from-win-bg", text: "text-win", label: "Victoria" }
+    : { row: "from-loss-bg", text: "text-loss", label: "Derrota" };
 
   function toggle() {
     setOpen((current) => !current);
@@ -181,7 +181,7 @@ function MatchRow({ match, isBest, order }: MatchRowProps) {
   return (
     <li
       style={{ "--stagger": `${order * 60}ms` } as CSSProperties}
-      className={`relative overflow-hidden rounded-ui pl-1 before:absolute before:inset-y-0 before:left-0 before:w-1 before:origin-top before:content-[''] motion-safe:animate-rise motion-safe:before:animate-draw-bar ${tone.row}`}
+      className={`relative overflow-hidden rounded-ui bg-linear-to-r to-transparent to-75% motion-safe:animate-rise ${tone.row}`}
     >
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1.5 py-2 pr-2 pl-3 sm:grid-cols-[88px_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_112px_32px] sm:gap-x-4 sm:py-2.5 sm:pr-1.5">
         <div className="col-start-1 row-start-2 flex min-w-0 items-baseline gap-2 sm:row-start-1 sm:block">

@@ -61,10 +61,8 @@ function SummaryTab({ onShowChampions }: { onShowChampions: () => void }) {
         <div className="order-1 lg:order-none">
           <RankCard />
         </div>
-        <div className="order-3 lg:order-none">
+        <div className="panel order-3 divide-y divide-line lg:order-none">
           <MasteryCard />
-        </div>
-        <div className="order-3 lg:order-none">
           <ChampionsMini onShowAll={onShowChampions} />
         </div>
       </div>

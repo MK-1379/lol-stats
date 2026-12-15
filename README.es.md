@@ -23,13 +23,13 @@ Un worker en segundo plano descarga todas las partidas clasificatorias de la tem
 
 ## Lo más destacado
 
-- **Proyecto completo de principio a fin:** ingesta de datos de una API externa, base de datos relacional, API REST por capas, SPA en React, tests, CI/CD y despliegue en producción.
-- **Worker que respeta los límites de la API:** cuatro tareas programadas detrás de un limitador de ventana deslizante (18 peticiones por segundo y 95 cada 2 minutos). Solo piden lo que aún no está guardado, y un script aparte descarga la temporada entera.
-- **Métricas explicables:** la puntuación de rendimiento de 0 a 10 y los consejos del coach son reglas transparentes, con tests y con su desglose a la vista, no una caja negra.
-- **IA solo donde aporta:** un resumen opcional escrito en segundo plano a partir de estadísticas ya calculadas. La aplicación funciona sin ella.
-- **Privacidad desde el diseño:** las skins y el historial de la cuenta salen de la exportación de datos personales de Riot, reducida a identificadores y fechas antes de que nada llegue a la base de datos.
-- **Accesible y responsive:** navegación con teclado, etiquetas para lectores de pantalla, vista de tabla para las gráficas y animaciones que respetan la opción de reducir movimiento.
-- **Entrega automatizada:** cada push a `main` pasa el lint, los tests y los builds, construye las imágenes de Docker y despliega en una máquina virtual de Oracle Cloud por SSH.
+- Cubre todo el recorrido: lectura de una API externa, base de datos relacional, API REST por capas, SPA en React, tests, CI/CD y despliegue en producción.
+- Un worker ejecuta cuatro tareas programadas detrás de un limitador de ventana deslizante (18 peticiones por segundo y 95 cada 2 minutos). Solo piden lo que aún no está guardado, y un script aparte descarga la temporada entera.
+- La puntuación de rendimiento de 0 a 10 y los consejos del coach son reglas sencillas con tests, y la aplicación enseña cómo se ha calculado cada puntuación.
+- El coach puede añadir un resumen opcional con IA, escrito en segundo plano a partir de estadísticas ya calculadas. La aplicación funciona sin él.
+- Las skins y el historial de la cuenta salen de la exportación de datos personales de Riot, reducida a identificadores y fechas antes de que nada llegue a la base de datos.
+- Navegación con teclado, etiquetas para lectores de pantalla, vista de tabla para las gráficas y animaciones que respetan la opción de reducir movimiento. También funciona en el móvil.
+- Cada push a `main` pasa el lint, los tests y los builds, construye las imágenes de Docker y despliega en una máquina virtual de Oracle Cloud por SSH.
 
 ## Funciones
 
