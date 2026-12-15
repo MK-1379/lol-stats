@@ -1,5 +1,7 @@
 # LoLStats
 
+**English** · [Español](README.es.md)
+
 [![CI](https://github.com/MK-1379/lol-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/MK-1379/lol-stats/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-149eca)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6%20%7C%207-3178c6)
